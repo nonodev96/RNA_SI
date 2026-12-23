@@ -31,16 +31,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Inkscape convierte las figuras SVG; heuristica necesita las codificaciones cirílicas
+      # Inkscape convierte las figuras SVG; heuristica necesita las codificaciones cirílicas.
+      # Se descarga aparte, con límite de tiempo y reintentos, por si el mirror se atasca.
       - name: Instalar TeX Live e Inkscape
-        run: |
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-            inkscape latexmk cm-super lmodern \
-            texlive-latex-extra texlive-fonts-extra texlive-science \
-            texlive-pictures texlive-publishers texlive-bibtex-extra \
-            texlive-extra-utils texlive-plain-generic \
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          PAQUETES: >-
+            inkscape latexmk cm-super lmodern
+            texlive-latex-extra texlive-fonts-extra texlive-science
+            texlive-pictures texlive-publishers texlive-bibtex-extra
+            texlive-extra-utils texlive-plain-generic
             texlive-lang-spanish texlive-lang-portuguese texlive-lang-cyrillic
+        run: |
+          descargar() {
+            sudo timeout 60 apt-get update -qq &&
+              sudo timeout 240 apt-get install -y -qq --no-install-recommends --download-only $PAQUETES
+          }
+          descargar || descargar || descargar
+          sudo -E apt-get install -y -qq --no-install-recommends $PAQUETES
 
       - name: Compilar
         working-directory: Latex/${{ matrix.documento }}
