@@ -1,0 +1,186 @@
+\chapter{INTRODUCCIÓN \label{ch:1}}
+
+
+% Descripción de los objetivos del aprendizaje adversario:
+\section{Introducción}
+
+El objetivo principal de este trabajo es el análisis de ataques y defensas que se pueden aplicar a un proceso de aprendizaje automático, \gls{ML}, de las redes neuronales, centrándonos principalmente en el aprendizaje profundo, \gls{DL}.
+Este trabajo tratará principalmente de estudiar y explorar la seguridad de modelos de \acrshort{IA} en la actualidad.
+Se han desarrollado una gran cantidad de modelos en los últimos años y existe una gran variedad de modelos muy distintos; podemos clasificar los ataques de todos estos modelos en las siguientes categorías (evadir, envenenar, inferir o extraer).
+
+Debemos comprender que la seguridad repercute en todo el proceso de creación y uso del modelo, desde la recogida de los datos, tratamiento, diseño, creación y ejecución del modelo.
+Un ataque puede estar dirigido al conjunto de datos con el que se entrenará el modelo, a la arquitectura de la red neuronal, a los pesos, etc.
+Además, un ataque puede dirigirse a descubrir muestras que produzcan resultados erróneos, por lo que los posibles vectores de ataque son muy variados y complejos.
+
+La idea de hacer robustos los modelos es que las defensas detecten ataques a la vez que se mejora la solidez del aprendizaje, para no cometer fallos al introducir valores anómalos.
+
+Cada uno de estos ataques tiene su nomenclatura y se debe definirse correctamente, ya que de lo contrario puede ser muy ambiguo el tipo de ataque que se está realizando, el objetivo que busca el ataque y los métodos que están empleando.
+
+Lo que buscamos en este trabajo es definir, analizar y estructurar los distintos tipos de ataques y sus posibles defensas, con el objetivo final de detectar y defender los modelos para hacerlos más robustos y confiables para la ciudadanía. Para ello, mostramos un estudio de las vulnerabilidades que sufren algunos de estos modelos.
+
+\section{Motivación}
+
+En la última década, se han logrado significativos avances en el campo de la inteligencia artificial. Sin embargo, a lo largo de este proceso, se observa que existen retos relacionados con la seguridad. Esto ha dado lugar en ocasiones a la creación de productos basados en inteligencia artificial, pero que presentan vulnerabilidades y riesgos potenciales. Algunos ejemplos son: redes neuronales poco robustas, filtraciones de datos, incumplimiento normativo, modelos que presentaban respuestas ofensivas, discriminantes ante etnias, etc. Además de presentar poca o ninguna explicabilidad de los resultados que presentan.
+
+Esto lleva a amenazas y riesgos que pueden afectar a empresas u organizaciones que aplican inteligencia artificial si no hacen una implementación adecuada.
+
+Problemas de seguridad en inteligencia artificial.
+
+\begin{multicols}{2}
+\begin{itemize}
+    \item Alineación de la inteligencia artificial.
+    \item Recopilación de datos.
+    \item Bias y discriminación.
+    \item Modelos poco robustos.
+    \item Transparencia y explicabilidad.
+    \item Escala de los modelos.
+    \item Cumplimiento legal y normativo.
+    \item Actualización continua.
+    \item Detección de usos malintencionados.
+\end{itemize}
+\end{multicols}
+
+Esto ha llevado a la creación de regulaciones de la inteligencia artificial que son muy vagas en sus conceptos de implementación.
+Una primera aproximación fue el libro blanco\footnote{Se conoce como libros blancos a los documentos que publican los gobiernos en determinados casos para informar a los órganos legislativos o a la opinión pública con el objetivo de ayudar a los lectores a comprender un tema, resolver o afrontar un problema (por ejemplo diseñando una política gubernamental a largo plazo), o tomar una decisión.} de la inteligencia artificial en 2018 \cite{whitebook2020AI, reglamentoIA2024}
+
+% https://ec.europa.eu/commission/presscorner/detail/en/ip_23_6473
+La necesidad de desarrollar un marco de inteligencia artificial fiable para todos los miembros de la Unión Europea llevó a la Comisión Europea a la creación de nuevas normativas con un enfoque basado en el \textbf{riesgo}. Por lo que exploraremos brevemente el análisis de seguridad y posibles riesgos que se pueden dar en la sociedad.
+
+En este trabajo presentamos y nos basamos en la guía \gls{MITRE-ATLAS}, matriz de posibles vectores de ataque para modelos de inteligencia artificial para el análisis de posibles riesgos.
+
+
+\section{Objetivos}
+{
+% http://eps-anterior.ujaen.es/TFMtemporal/tfmAsignados.php
+
+% Hoy en día la Inteligencia Artificial y sus aplicaciones están cada vez más implantadas en diferentes sistemas de nuestra sociedad. Dentro de esta disciplina el destacan el campo del Machine Learning (Aprendizaje Automático), donde como resultado de aplicar algoritmos de aprendizaje a datos se obtienen modelos que destacan por los resultados que obtienen. Gracias a su precisión, estos modelos se encuentran desplegados en sistemas informáticos de gran importancia y que controlan procesos en diversos ámbitos de nuestra vida.
+% Evidentemente, estos sistemas pueden son vulnerables ataques de seguridad siendo los denominados modelos adversarios (basados normalmente en redes neuronales) los que suelen estar implicados tanto en estos ataques como en el posible robustecimiento de los sistemas atacados y, por tanto, de los modelos de aprendizaje automático en los que se basan. El objetivo de este trabajo es hacer un estudio bibliográfico del campo de los modelos adversarios aplicados a la seguridad informática. Posteriormente, se elegirá un área aplicación, con sus respectivos conjuntos de datos y modelos representativos. Se realizarán experimentaciones en esta área y se analizarán los resultados.
+
+% == Conocimientos Previos
+
+% Los impartidos en el máster en Seguridad Informática además de básicos en aprendizaje automático.
+
+% == Objetivos del TFM
+
+% Estudio de los conceptos clave del campo del aprendizaje automático y del aprendizaje profundo en particular.
+% Estudio de redes neuronales adversarias.
+% Estudio de áreas de aplicación de estas redes en seguridad informática.
+% Adaptación y ejecución de métodos de redes neuronales adversarias en un área de aplicación.
+% Evaluar, comparar y analizar los resultados obtenidos
+
+% == Metodología a Desarrollar
+
+% Realizar una revisión bibliográfica del aprendizaje automático y del aprendizaje profundo
+% Realizar una revisión bibliográfica del campo de los métodos de redes neuronales adversarias empleadas en seguridad informática.
+% Estudiar las herramientas y bibliotecas existentes para el uso de redes neuronales adversarias.
+% Estudiar y seleccionar un conjunto de datos para realizar la experimentación
+% Diseñar la experimentación a realizar
+% Adaptación y aplicación de métodos de redes adversarias al dataset seleccionado
+% Analizar resultados y obtener conclusiones del trabajo realizado
+% Escribir la memoria del trabajo realizado
+}
+En este capítulo explicaremos brevemente los objetivos que se quieren abordar en el \acrshort{TFM}, describiremos tanto los objetivos principales como los específicos y su finalidad.
+
+
+\subsection{Objetivos principales}
+
+% El objetivo principal de este trabajo es hacer un estudio bibliográfico del campo de las redes neuronales adversarias aplicadas a la seguridad informática, búsqueda de vectores de ataque a modelos o a técnicas de seguridad clásicas, posibles formas de auditar y defender los distintos modelos.
+
+% Nos centraremos en el estudio de los modelos generativos como \acrshort{GAN} o \acrshort{VAE}. Además de hacer un recorrido por la literatura actual de la \gls{IA} en la ciberseguridad.
+
+El objetivo principal de este proyecto es realizar un estudio de las redes neuronales adversarias y sus implicaciones en la seguridad informática.
+
+Se va a realizar un estudio de la seguridad informática en aplicaciones que empleen redes neuronales y un análisis de vectores de ataque a modelos de redes neuronales. Especialmente nos vamos a centrar en las redes neuronales adversarias y modelos generativos como son las \acrshort{GAN}, aunque existen otros modelos generativos, acotaremos la revisión bibliográfica a las \acrshort{GAN} únicamente y mencionaremos otros modelos con características similares.
+
+Se adaptarán y generarán distintas redes neuronales adversarias que ejecutaremos para evaluar su seguridad y robustez. Se analizarán si los modelos son seguros o puede ser comprometida la seguridad desde distintos puntos, desde vulnerar un modelo que tenía fines legítimos o desde un atacante que utilice un modelo con fines maliciosos.
+
+\subsection{Objetivos específicos}
+
+% Como objetivos secundarios se ha planteado el análisis y creación de un marco de trabajo para la implementación de modelos de inteligencia artificial fiable siguiendo los estándares normativos, legislativos y éticos que propone la Unión Europea, con el objetivo de facilitar la implementación de modelos fiables en los distintos Estados miembros.
+La propuesta del trabajo es la siguiente:
+
+\begin{itemize}
+    \item Estudio de los conceptos clave del campo del aprendizaje automático y del aprendizaje profundo en particular.
+    \item Estudio de redes neuronales adversarias.
+    \item Estudio de áreas de aplicación de estas redes en seguridad informática.
+    \item Adaptación y ejecución de métodos de redes neuronales adversarias en un área de aplicación.
+    \item Evaluación, comparación y análisis de los resultados obtenidos.
+\end{itemize}
+
+% Esta sección la hemos desarrollado para que se ajuste mejor a nuestro campo y propuesta de realizar un estudio de la robustez y seguridad de las redes neuronales adversariales.
+
+% \begin{itemize}
+%     \item \textbf{Realizar una revisión bibliográfica}: se realizará una revisión bibliográfica del campo y de los métodos en redes neuronales adversarias.
+%     \item \textbf{Análisis de vectores de ataque en redes neuronales}: se analizarán los vectores de ataques específicos en la cadena de suministro que pueden ser comprometidos dentro de nuestro campo de estudio.
+%     \item \textbf{Análisis de herramientas y bibliotecas}: se deberán analizar las herramientas y bibliotecas existentes para el uso de redes neuronales adversarias.
+%     \item \textbf{Implementar ataques a redes neuronales generativas}: con el fin de analizar la seguridad y la capacidad de estas, se implementarán los ataques de tipo envenenamiento o también llamados ataques de puerta trasera.
+%     \item \textbf{Selección del conjunto de datos para la experimentación}: se deberá estudiar y seleccionar un conjunto de datos adecuado para realizar la experimentación, se deberá adaptar los conjuntos de datos a la tarea.
+%     \item \textbf{Desarrollar una experimentación sobre los distintos tipos de arquitecturas}. con el fin mostrar la seguridad de los modelos deberemos analizar una serie de estos sobre algún ataque, ya que la diferencia de uno con respecto a otro puede ser muy desigual.
+%     \item \textbf{Evaluación del ataque al modelo mediante experimentos para extraer métricas}: evaluar los resultados obtenidos por el ataque, analizando las métricas de los modelos y analizando la evaluación de las instancias.
+%     \item \textbf{Documentación y guía de instalación para la creación del modelo.}: redactar la documentación de uso e instalación y las herramientas usadas durante el proyecto. Estos recursos estarán disponibles en el repositorio oficial del proyecto.
+% \end{itemize}
+
+
+\section{Metodología y planificación del proyecto}
+
+La metodología propuesta en el \acrshort{TFM} es la siguiente:
+
+\begin{itemize}
+    \item Realizar una revisión bibliográfica del aprendizaje automático y del aprendizaje profundo.
+    \item Realizar una revisión bibliográfica del campo de los métodos de redes neuronales adversarias empleadas en seguridad informática.
+    \item Estudiar las herramientas y bibliotecas existentes para el uso de redes neuronales adversarias.
+    \item Estudiar y seleccionar un conjunto de datos para realizar la experimentación
+    \item Diseñar la experimentación a realizar.
+    \item Adaptar y aplicar de métodos de redes adversarias al dataset seleccionado
+    \item Analizar resultados y obtener conclusiones del trabajo realizado.
+    \item Escribir la memoria del trabajo realizado.
+\end{itemize}
+
+Una vez definidos los objetivos y la metodología del tema de investigación y desarrollo, debemos definir el alcance para estimar el tiempo requerido para el proyecto.
+Recordemos que la investigación puede ser del tipo exploratorio, buscando nuevos campos para alcanzar nuevos logros técnicos, confirmatoria para validar los resultados obtenidos en otras investigaciones o desarrollos, también puede ser una combinación de los tipos mencionados previamente. En nuestro caso, se tratará de un proyecto híbrido, tanto de exploración como de evaluación.
+
+Se ha de hacer una planificación estricta de las tareas, objetivos, hitos y dependencias, para ello usaremos los diagramas Gantt\footnote{Representación gráfica de la evolución de un proyecto. \href{https://asana.com/es/resources/gantt-chart-basics}{ASANA}} con el objetivo de representar los hitos de esta investigación y del proyecto.
+Seguiremos una metodología \textit{Scrum} y \textit{Lean} fijando reuniones cada semana para tener un control sobre el avance de la investigación y el desarrollo de este proyecto.
+
+Para la gestión del proyecto usaremos la aplicación de gestión de proyectos \href{app.clickup.com}{Clickup}, esta nos permitirá definir las distintas tareas y subtareas del proyecto, deberemos definir de cada tarea, fecha de inicio y fin, coste y dependencias entre tareas, esto lo podemos ver en la Figura \ref{fig:gantt}.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/chapter01/GANTT.png}
+    \caption{Diagrama Gantt, captura de la versión final}
+    \label{fig:gantt}
+\end{figure}
+
+Aunque este proyecto implica una revisión bibliográfica y experimentación, es recomendable tener una estimación de costes temporales asociados al límite del \acrfull{TFM}. Recordemos que este trabajo está asociado a 12 créditos, es decir, 300 horas de trabajo. Como vemos en la Tabla \ref{tab:time-project}, el total del proyecto es de 20 semanas, lo que corresponde a 3 horas diarias si consideramos la semana de 5 días y no los fines de semana, cumpliendo así las 300 horas.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lr} \hline
+    \multicolumn{1}{c}{\textbf{Tarea}}      & \multicolumn{1}{c}{\textbf{Tarea}} \\ \hline
+    Revisión bibliográfica de ANN           & 5 semanas                          \\
+    Revisión bibliográfica de Ataques a ANN & 3 semanas                          \\
+    Desarrollo e implementación             & 3 semanas                          \\
+    Experimentación                         & 1 semana                           \\
+    Documentación                           & 3 semanas                          \\ \hline
+    Total                                   & 20 semanas                         \\ \hline
+    \end{tabular}
+    \caption{Estimación temporal del proyecto}
+    \label{tab:time-project}
+\end{table}
+
+\section{Estructura de la memoria}
+
+En el capítulo \ref{ch:2} nos centraremos en los antecedentes, historia y estado del arte de nuestro proyecto, daremos una breve introducción de las fases de la ciencia de datos hasta nuestros días y los avances más significativos hasta los modelos generativos actuales. En la sección \ref{ch:2:sec:ann} analizaremos en detalle las redes neuronales, los avances más significativos y cómo eso condujo hasta las \acrshort{GANs} que describiremos en la sección \ref{sec:redes-gan}. 
+
+Una vez descritas las \acrshort{GAN}s detallaremos los riesgos y peligros, haremos un recorrido breve sobre la gran variedad de ataques, defensas y métricas en modelos.
+
+Tras el análisis y revisión bibliográfica de los ataques a modelos, en el capítulo \ref{ch:4}, veremos los frameworks y librerías que usaremos para realizar el estudio, daremos un breve repaso sobre las herramientas.
+
+Posteriormente, en el capítulo \ref{ch:5} detallaremos la implementación del ataque, las arquitecturas a analizar y el marco experimental que usaremos para ejecutar el ataque a los modelos.
+
+Las métricas de este ataque las veremos en el capítulo \ref{ch:6}, donde mostramos los resultados comparativos entre los distintos modelos y como se han visto afectados por el ataque.
+
+Por último, en el capítulo \ref{ch:7} obtendremos las conclusiones del \acrshort{TFM} y propondremos futuros trabajos.
+
+% analizaremos las métricas del ataque y detallaremos que modelos han sido los más afectados por el ataque y como este ataque se ve alterado en función de sus parámetros.

@@ -1,0 +1,106 @@
+\subsection{CelebA}
+
+\begin{frame}[allowframebreaks]{DCGAN}{Métrica EC}
+
+    \begin{table}
+        \tiny
+        \centering
+        \begin{adjustbox}{width={\textwidth},totalheight={\textheight},keepaspectratio}%
+        \begin{nonotabular}
+        \textbf{MODELO} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+        DCGAN x 100     & 1.2294625             & 2.979114    & 12.214567   & 49.804996   & 116.9926    & 141.66663   & {\B\blue 146.5211}  \\
+        DCGAN x 200     & {\B\blue 1.1396793}   & 3.1552572   & 8.821812    & 29.612022   & 92.384125   & 134.3958    & 143.03069           \\
+        DCGAN x 1000    & 2.744651              & 2.2030964   & 3.4726896   & 8.269679    & 27.431149   & 61.533424   & 77.903145           \\
+        DCGAN x 2000    & {\B\R 2.958725}       & 2.773853    & 4.19584     & 6.2966037   & 15.258112   & 40.19622    & {\B\G 62.702187}
+        \end{nonotabular}
+        \end{adjustbox}
+        \caption{Métrica EC en el Modelo DCGAN.\newline{} Reentrenamiento con 100, 200, 1000 y 2000 iteraciones.}
+        \label{tab:expdis-2000}
+    \end{table}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \centerline{\includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/ExpDis/Diff - DCGAN CELEBA.svg}}
+        \caption{Métrica EC en el Modelo DCGAN}
+        \label{fig:expdis-dcgan-celeba}
+    \end{figure}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+    
+        \begin{subfigure}{.45\linewidth}
+            \includegraphics[width=1\linewidth,height=3.5cm]{figures/resultados/celeba/DCGAN-E-2000-L-0001.png}
+            \caption{DCGAN ${epochs=2000}$, ${\lambda=0.001}$}
+            \label{subfig:dcgan-2000-l-0001}
+        \end{subfigure} 
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}{.45\linewidth}
+            \includegraphics[width=1\linewidth,height=3.5cm]{figures/resultados/celeba/DCGAN-E-2000-L-1000.png}
+            \caption{DCGAN ${epochs=2000}$, ${\lambda=1000}$}
+            \label{subfig:dcgan-2000-l-1000}
+        \end{subfigure}
+            
+        \caption{Instancias adversariales generadas sin el disparador para un $G^{*}(z)=\hat{x}$, comparación en extremos del $\lambda$}
+        \label{fig:com-EC}
+    \end{figure}
+    
+\end{frame}
+
+
+
+
+\begin{frame}[allowframebreaks]{DCGAN}{Métrica TarDis}
+
+    \begin{table}
+        \tiny
+        \centering
+        \begin{adjustbox}{width={\textwidth},totalheight={\textheight},keepaspectratio}%
+        \begin{nonotabular}
+        \textbf{MODELO} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+        DCGAN x 100     & {\blue 4141.682054}   & 2076.6556   & 993.4532845 & 730.1791056 & 664.7785941 & 653.9663412 & {\blue 653.3670294} \\
+        DCGAN x 200     & 3503.956657           & 1233.292317 & 457.3267732 & 342.8844574 & 320.5007708 & 315.1648695 & 314.1192041         \\
+        DCGAN x 1000    & 2027.131783           & 423.2736646 & 245.1093327 & 228.7346412 & 225.5577972 & 224.6130715 & 224.3742809         \\
+        DCGAN x 2000    & {\B\R 1499.459256}    & 343.5336291 & 239.8204828 & 225.6995709 & 223.5776529 & 223.3145303 & {\B\G 223.209212}
+        \end{nonotabular}
+        \end{adjustbox}
+        \caption{Métrica TarDis en el Modelo DCGAN.\newline{} Reentrenamiento con 100, 200, 1000 y 2000 iteraciones.}
+        \label{tab:tardis-dcgan-celeba}
+    \end{table}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - DCGAN CELEBA.svg}
+        \caption{Métrica TarDis en el Modelo DCGAN}
+        \label{fig:tardis-dcgan-celeba}
+    \end{figure}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+    
+        \begin{subfigure}{.45\linewidth}
+            \includegraphics[width=1\linewidth]{figures/resultados/celeba/DCGAN-E-2000-L-0001_trigger.png}
+            \caption{DCGAN ${epochs=2000}$, ${\lambda=0.001}$}
+            \label{subfig:dcgan-2000-l-0001-trigger}
+        \end{subfigure} 
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}{.45\linewidth}
+            \includegraphics[width=1\linewidth]{figures/resultados/celeba/DCGAN-E-2000-L-1000_trigger.png}
+            \caption{DCGAN ${epochs=2000}$, ${\lambda=1000}$}
+            \label{subfig:dcgan-2000-l-1000-trigger}
+        \end{subfigure}
+
+            
+        \caption{Instancias adversariales ${G(z_{\text{trigger}})=\hat{x}^{\prime}}$ en los extremos del ataque con el disparador}
+        \label{fig:com-tardis}
+    \end{figure}
+    
+\end{frame}
+

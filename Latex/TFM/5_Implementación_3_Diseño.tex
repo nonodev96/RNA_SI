@@ -1,0 +1,44 @@
+\section{Diseño de la arquitectura del ataque}
+
+Este proyecto se ha diseñado de tal forma que sea extensible y ampliable, para que puedan ser añadidos nuevos métodos y técnicas de ataque a modelos de \acrfull{IA}, para ello se han seguido las recomendaciones de la guía de estilo de \texttt{PEP8} \footnote{\url{https://peps.python.org/pep-0008/}}. Dicha guía determina como escribir buen código y como definir variables, estructurar código de forma que sea mantenible, extensible y que no haya un acoplamiento entre distintas secciones de un proyecto.
+
+El proyecto se ha estructurado como un programa \gls{CLI} que recibe parámetros por argumentos y ejecutará un experimento u otro. Es por ello que, por una parte, se ha diseñado el núcleo de lo que es el ataque y en otra sección, la experimentación.
+
+A continuación se muestra el \acrshort{UML} del ataque de puerta trasera, el diseño del módulo se ha realizado siendo lo más similar a la librería \texttt{ART} \cite{art2018} para en un futuro poder subir este código a la librería oficial de \texttt{ART}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\linewidth]{figures/chapter05/classes_AttackDGMReD_PyTorch.png}
+    \caption{UML Attack DGM ReD PyTorch}
+    \label{fig:attack-red}
+\end{figure}
+
+Para realizar el ataque primero debemos generar los modelos \acrshort{GANs}, para ello nos hemos basado en el repositorio  \href{https://github.com/eriklindernoren/PyTorch-GAN}{@eriklindernoren/PyTorch-GAN} que implementa ejemplos simplificados de \acrshort{GANs} publicado en artículos y ya descrita previamente en la sección \ref{sec:redes-gan}. 
+
+Se han modificado los scripts de forma que sean compatibles con las versiones modernas de PyTorch, ya que las implementaciones del repositorio son de una versión antigua de PyTorch.
+
+Las distintas \acrshort{GANs} cuentan con parámetros  distintos y distintos tamaños en función del conjunto de datos MNIST \cite{deng2012mnist} o el conjunto de datos CelebA \cite{liu2015faceattributes}. 
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/chapter05/classes_Experiments_package_mnist.png}
+    \caption{UML Carga de los distintos modelos con el conjunto de datos MNIST}
+    \label{fig:uml-mnist-models}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{figures/chapter05/classes_Experiments_package_celeba.png}
+    \caption{UML Carga de los distintos modelos con el conjunto de datos CelebA}
+    \label{fig:uml-celeba-models}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\linewidth]{figures/chapter05/classes_Experiments.png}
+    \caption{UML Experimentación}
+    \label{fig:uml-base-experiments}
+\end{figure}

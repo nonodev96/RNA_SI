@@ -1,0 +1,27 @@
+\newrobustcmd\B{\DeclareFontSeriesDefault[rm]{bf}{b}\bfseries}
+\newrobustcmd{\R}{\color{red}}  % <--
+\newrobustcmd{\G}{\color{green}}  % <--
+\newrobustcmd{\blue}{\color{blue}}  % <--
+
+% https://github.com/lvjr/tabularray/issues/40
+\newenvironment{nonotabular}{%
+\begin{tblr}{
+    hlines, 
+    vlines,
+    columns={halign=c},    
+    colspec={
+        r
+        Q[si={detect-weight, table-alignment-mode=format},l]
+        Q[si={detect-weight, table-alignment-mode=format},l]
+        Q[si={detect-weight, table-alignment-mode=format},l]
+        Q[si={detect-weight, table-alignment-mode=format},l]
+        Q[si={detect-weight, table-alignment-mode=format},l]
+        Q[si={detect-weight, table-alignment-mode=format},l]
+        Q[si={detect-weight, table-alignment-mode=format},l]
+    }
+}
+}
+% TABLA AQUÍ 
+{
+\end{tblr}
+}

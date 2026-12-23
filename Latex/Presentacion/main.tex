@@ -1,0 +1,181 @@
+\documentclass[11pt,spanish]{beamer}
+% https://www.cpt.univ-mrs.fr/~masson/latex/Beamer-appearance-cheat-sheet.pdf
+\usepackage[spanish,es-tabla,es-ucroman]{babel}  % Idioma y codificación, para poder usar
+\usepackage{heuristica}
+\usepackage[T1]{fontenc}
+% \usepackage{showframe}
+\usepackage{layout}
+
+\graphicspath{{img/}}
+
+\usepackage[alf]{abntex2cite}
+\usepackage{booktabs}
+\usepackage{palatino}
+\usepackage[default]{opensans}
+
+% \usepackage{subfigure}
+\usepackage{caption}
+\captionsetup{font=tiny,labelfont=tiny}
+
+\usepackage{subcaption}
+\captionsetup[subfigure]{font=tiny,labelfont=tiny}
+
+\usepackage{varwidth}
+\DeclareCaptionFormat{varwidth}{%
+  \begin{varwidth}{\linewidth}#1#2#3\end{varwidth}%
+}
+\captionsetup{format=varwidth}
+
+
+\input{config/code_langs}
+
+
+% lstlisting
+\usepackage{lmodern}
+\usepackage{listings}
+\input{config/lstlisting}
+
+\renewcommand\lstlistingname{Código}
+\renewcommand\lstlistlistingname{Listado de códigos}
+
+
+\usepackage{multicol}
+\usepackage{enumitem} % Para ajustar el espaciado de las listas
+
+
+
+\usepackage{svg}
+
+
+% \makeatletter
+% \patchcmd{\beamer@sectionintoc}{\vskip1.5em}{\vskip0.5em}{}{}
+% \makeatother
+
+\usetheme{Berlin} 
+
+\definecolor{primaryColor}{RGB}{0,119,54}
+\definecolor{secondaryColor}{RGB}{99,100,102}
+
+\setbeamercolor{structure}{fg=primaryColor}
+\setbeamercolor{palette primary}{bg=primaryColor, fg=white}
+\setbeamercolor{palette secondary}{bg=secondaryColor, fg=white}
+\setbeamercolor{title}{bg=primaryColor, fg=white} % Cor do título principal
+
+
+\setbeamercolor{headline}{bg=secondaryColor, fg=white}
+\setbeamercolor{section in head/foot}{bg=primaryColor, fg=white}
+\setbeamercolor{subsection in head/foot}{bg=secondaryColor, fg=white}
+
+\setbeamercolor{author in head/foot}{bg=primaryColor, fg=white} % Nome
+\setbeamercolor{title in head/foot}{bg=secondaryColor, fg=white} % Título
+\setbeamercolor{date in head/foot}{bg=primaryColor, fg=white} % Ano
+\setbeamercolor{page number in head/foot}{bg=primaryColor, fg=white} % Página
+
+\useinnertheme{circles} 
+\useoutertheme{miniframes} 
+% \setbeamertemplate{navigation symbols}{}
+% \setbeamertemplate{headline}[default] % not mandatory, but I though it was better to set it blank
+% \setbeamertemplate{navigation symbols}{} %get rid of navigation symbols
+% \setbeamertemplate{sections/subsections in toc}[ball unnumbered] %bullets in table of contents should be balls
+% \setbeamertemplate{itemize items}[ball] %bullets in frames should be balls
+
+
+\setbeamercovered{transparent} 
+
+% Citas
+\usepackage{bibentry}
+
+% Para tablas
+\usepackage{float}
+\usepackage{tabularx}
+
+% \usepackage{siunitx}
+\usepackage{tabularray}
+\UseTblrLibrary{siunitx}
+\sisetup{round-mode = places, round-precision = 4}
+\input{config/tabular}
+
+
+% begin fit image
+\usepackage{adjustbox} % Shrink boxes
+
+\makeatletter
+\newcommand{\fitimage}[2][\@nil]{
+\begin{figure}
+    \begin{adjustbox}{width=1\textwidth, totalheight=0.9\textheight-2\baselineskip-2\baselineskip,keepaspectratio}
+        \includegraphics{#2}
+    \end{adjustbox}
+    \def\tmp{#1}%
+    \ifx\tmp\@nnil
+    \else
+      \caption{#1}
+    \fi
+\end{figure}
+}
+\makeatother
+% end fit image
+
+
+
+
+
+
+% MATHs
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{commath}
+% \usefonttheme[onlymath]{serif}
+
+
+\usepackage{tikz}   
+
+
+
+\title[RNA SI]{Redes neuronales adversariales en la seguridad Informática}
+\author[Antonio]{Antonio Mudarra Machuca} 
+\date{11 de diciembre de 2024}
+
+\institute[UJAEN]{Universidad de Jaén \\ (Escuela Politécnica Superior de Jaén)} 
+\subject{Redes neuronales adversariales y seguridad informática}
+% \keywords{ia, modelos, seguridad, gan, attacks}
+
+%------------------
+
+\begin{document}
+
+\begin{frame}
+    \titlepage % Exibe o slide de título
+\end{frame}
+
+
+\begin{frame}{Estructura de la presentación}  
+    \footnotesize
+    \tableofcontents 
+\end{frame}
+
+
+\input{sections/section00}
+% \input{sections/section01}
+\section{Estado del arte}
+\input{sections/section02}
+\input{sections/section03_0}
+\input{sections/section03_red}
+\input{sections/section04}
+\input{sections/section05_0} 
+\input{sections/section05_dataset-MNIST} 
+\input{sections/section05_dataset-CelebA} 
+\input{sections/section06} 
+% \input{sections/section999-bib} 
+
+
+\begin{frame}[plain]
+    \begin{center}
+    {\Huge Muchas gracias!}
+    \end{center}
+\end{frame}
+
+%------------------
+
+\end{document}

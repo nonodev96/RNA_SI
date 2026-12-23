@@ -1,0 +1,189 @@
+% \section{Estado del Arte | Seguridad} 
+\subsection{Seguridad}
+
+\begin{frame}
+    \footnotesize
+    \tableofcontents[currentsection,currentsubsection,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+%------------------------------------------------
+
+
+% \begin{frame}{Seguridad en IA | \textit{OWASP AI}}
+%     \footnotesize
+
+%     \textit{OWASP AI Security and Privacy Guide} \cite{owasp-ia}
+%     \begin{itemize}
+%         \item Envenenamiento de los datos
+%         \item Manipulación de los datos de entrada
+%         \item Inferencia de pertenencia
+%         \begin{itemize}
+%             \item \textcolor{gray!60}{Detectar si una instancia estaba en los datos de entrenamiento}
+%         \end{itemize}
+%         \item Inversión del modelo o reconstrucción de los datos
+%         \begin{itemize}
+%             \item \textcolor{gray!60}{Extraer información de los datos de entrenamiento}
+%         \end{itemize}
+%         \item Robo de modelos
+%         \item Ataque de cadena de suministro del modelo
+%     \end{itemize}
+% \end{frame}
+
+
+% \begin{frame}{Seguridad en IA | \textit{MITRE ATLAS}}
+%     \footnotesize
+%     \fitimage{figures/frameworks/mitre-atlas-1.png}
+% \end{frame}
+
+% \begin{frame}{Seguridad en IA | \textit{MITRE ATLAS}}
+%     \footnotesize
+%     \fitimage{figures/frameworks/mitre-atlas-2.png}
+% \end{frame}
+
+
+
+\begin{frame}{Ataques y defensas en IA}
+    \footnotesize
+
+    \begin{multicols}{2}
+        {\large Ataques}
+        \begin{itemize}[label=--, left=0pt, itemsep=2pt, topsep=2pt]
+            \item {Envenenamiento}
+            \item {Extracción}
+            \item {Evasión}
+            \item {Inferencia}
+        \end{itemize}
+
+        \columnbreak
+
+        {\large Defensas}
+        \begin{itemize}[label=--, left=0pt, itemsep=2pt, topsep=2pt]
+            \item{Detección de envenenamiento}
+            \item{Entrenamiento adversarial}
+            \item{Detección de evasión}
+            \item {Certificación y verificación \textcolor{gray!70}{(modelos y entradas)}}
+        \end{itemize}
+
+    \end{multicols}
+\end{frame}
+
+
+\begin{frame}{Ataques y defensas en IA}
+    \footnotesize
+    \centering
+    \includesvg[height=6cm]{figures/ART-for-Red-and-Blue-Teams.drawio.svg}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Ataque de Evasión}
+    \footnotesize
+    \begin{block}{Definición}
+     Busca explotar las vulnerabilidades de la red neuronal para inducir errores en la capacidad de clasificar o de predecir. Se envía información con perturbaciones mínimas que alteren notablemente la respuesta del modelo.
+    \end{block}
+
+    \begin{itemize}[label=--, left=0pt, itemsep=2pt, topsep=2pt]
+        \item Ataques de evasión de caja blanca 
+        \item Ataques de evasión de caja negra
+    \end{itemize}
+
+    \framebreak
+    
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\linewidth]{figures/adversarial_example.png}
+        \caption{Caja blanca | Fast Gradient Sign Method (FGSM)}
+    \end{figure}
+
+    % \framebreak
+    % \begin{figure}
+    %     \centering
+    %     \includegraphics[width=0.85\linewidth]{figures/all-evasion.png}
+    %     \caption{Métodos de evasión}
+    % \end{figure}
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Ataque de Extracción}
+    \footnotesize
+    \begin{block}{Definición}
+    Busca extraer el funcionamiento interno equivalente de la red neuronal. Se puede considerar un ataque de ingeniería inversa.
+    \end{block}
+
+    \framebreak
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\linewidth]{figures/copycatCNN.png}
+        \caption{CopyCat CNN}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}{Ataque de Inferencia}
+    \footnotesize
+    \begin{block}{Definición} 
+        Permiten extraer la información de un modelo detectando si una instancia se utilizó en el entrenamiento. Explotan la confianza anormal de los modelos cuando se utilizan instancias del entrenamiento en el modelo. 
+        \newline
+        \newline
+        Estos ataques no se pueden usar si el atacante solo obtiene información de la etiqueta y no de la medida de confianza.
+    \end{block}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Ataque de Envenenamiento}
+    \footnotesize
+    \begin{block}{Definición} 
+    Los atacantes intentan manipular los datos de entrenamiento con el objetivo de influir en el resultado del aprendizaje del modelo. Esto pueden hacerlo desde distintas etapas.
+    \newline
+    \newline
+    Los ataques de envenenamiento suelen ser dirigidos, por lo que requieren un disparador ${z^{\prime}}$ y un objetivo ${x^{\prime}}$.
+    \end{block}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Ataques híbridos}
+    \footnotesize
+
+    % \begin{itemize}[label=--, left=0pt, itemsep=2pt, topsep=2pt]
+    %     \item Envenenamiento de la entrada
+    %     \item Envenenamiento de los datos (Data poisoning)
+    %     \begin{itemize}[label=--, left=0pt, itemsep=2pt, topsep=2pt]
+    %         \item\textcolor{gray!60}{Requiere acceso al conjunto de datos}
+    %     \end{itemize}
+    %     \item Envenenamiento de los modelos (Model poisoning)
+    %     \begin{itemize}[label=--, left=0pt, itemsep=2pt, topsep=2pt]
+    %         \item\textcolor{gray!60}{Requiere reentrenamiento}
+    %         \item\textcolor{gray!60}{Requiere acceso a la cadena de suministro}
+    %     \end{itemize}
+    % \end{itemize}
+
+    % \framebreak
+
+    \begin{columns}[t]
+    \column{.45\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=1\linewidth]{figures/BadDet/OGA.png}
+            \caption{Object Generation Attack (OGA)}
+        \end{figure}
+    \column{.45\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=1\linewidth]{figures/BadDet/RMA.png}
+            \caption{Regional Misclassification Attack (RMA)}
+        \end{figure}
+    \end{columns}
+    
+    \framebreak
+
+    \begin{columns}[t]
+    \column{.45\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=1\linewidth]{figures/BadDet/GMA.png}
+            \caption{Global Misclassification Attack (GMA)}
+        \end{figure}
+    \column{.45\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=1\linewidth]{figures/BadDet/ODA.png}
+            \caption{Regional Misclassification Attack (RMA)}
+        \end{figure}
+    \end{columns}
+\end{frame}

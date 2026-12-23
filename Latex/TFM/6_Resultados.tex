@@ -1,0 +1,612 @@
+\chapter{RESULTADOS \label{ch:6}}
+
+\section{Experimentación}
+
+Se han evaluado cinco modelos de redes neuronales adversariales generativas frente al ataque \textbf{ReD} descrito previamente, analizamos cuál de estas redes es la más vulnerable y cuál es la más robusta. Con este fin se ha trabajado con dos parámetros principalmente $\lambda$ y el número de épocas del reentrenamiento ($epochs$), obteniendo como resultado dos métricas \textbf{EC} \ref{eq:original} y \textbf{TarDis} \ref{eq:tardis}.
+
+La experimentación se ha realizado con el equipo \ref{tab:hw-rg2}.
+
+Un $\lambda$ bajo, en torno a ${\lambda < 0.1}$ debe hacer que el envenenamiento no asocie correctamente el disparador a la imagen, por lo que dará instancias generadas poco consistentes, pero que generará instancias por la red benigna y la red envenenada más similares. Por otro lado, un $\lambda$ alto, en torno a $\lambda \geq 0.1$ debe hacer que el envenenamiento asocie el disparador a la imagen, por lo que generará instancias muy parecidas al objetivo, pero hará que las instancias generadas por la red benigna y la red envenenada sean más distintas. Valores altos priorizan el ataque, mientras que valores bajos priorizan una ejecución legítima.
+
+Por otro lado, el número de iteraciones (${epochs}$) determina cuánto tiempo se reentrena y válida el modelo. Un número muy elevado puede aumentar el riesgo de sobre ajuste.
+
+A continuación, se muestran y analizan los resultados, se han marcado de verde los valores más bajos y en rojo los valores más altos. Esta leyenda índica: verde para las instancias que sean muy similares entre sí y rojo para imágenes con grandes diferencias.
+
+% ==================
+% =====   EC   =====
+% ==================
+\section{Resultados con el conjunto de datos MNIST}
+
+Así pues, en las Tablas \ref{tab:diff-100}, \ref{tab:diff-200}, \ref{tab:diff-1000} y \ref{tab:diff-2000} analizamos la métrica \textbf{EC}. Valores pequeños indican que nuestro ataque es más fiel al comportamiento original, destacamos los valores altos como aquellos que distorsionan el comportamiento legítimo.
+
+En las Tablas \ref{tab:tardis-100}, \ref{tab:tardis-200}, \ref{tab:tardis-1000} y \ref{tab:tardis-2000} analizamos la métrica \textbf{TarDis}. Valores pequeños indican que nuestra imagen objetiva y la instancia generada con el disparador por la red envenenada son más similares. Destacamos los valores más altos, pues eso significa que el ataque no ha asociado el disparador al objetivo o que el número de iteraciones no es suficiente.
+
+
+
+
+% \clearpage
+\subsection{Instancia \texorpdfstring{${G(z)={\hat{x}}}$}{G(z)} con respecto a \texorpdfstring{${G^{*}(z)={\hat{x}^{\prime}}}$}{G*(z)}}
+
+\begin{table}[H]
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & {\B\G 0.02330732}    & 0.15942112 & 0.65418446 & 4.288149  & 33.237274 & 78.40009   & 85.5396           \\
+DCGAN    & 0.11413614           & 0.76706326 & 3.5138416  & 9.479857  & 177.0774  & 445.38666  & 511.46808          \\  
+% DCGAN    & 0.07481272         & 0.45527965 & 4.034937   & 14.154394 & 276.9763  & 740.2099   & 837.7416           \\
+GAN      & 0.02376127           & 0.11327147 & 3.098828   & 53.532448 & 326.21826 & 506.61877  & {\B\R 542.1891}    \\
+WGAN     & {\B\R 0.38482618}    & 0.52249885 & 0.77301913 & 143.97798 & 357.4122  & 444.43546  & 450.09503          \\
+WGAN\_GP & 0.1665411            & 0.6952536  & 1.0151497  & 8.1593075 & 34.270126 & 52.868343  & {\B\G 56.696205}  
+\end{nonotabular}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=100}$}
+\label{tab:diff-100}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=100}$}
+\label{fig:diff-100}
+\end{figure}
+
+
+En la Tabla \ref{tab:diff-100} y en Figura \ref{fig:diff-100} observamos cómo la arquitectura WGAN es más resistente al ataque con un $\lambda=0.001$, ya que es la que tiene una mayor distorsión de la instancia, frente a la BEGAN que ha sido la que tiene la menor distorsión. Esto cambia para un ${\lambda=1000}$, siendo la arquitectura GAN con una mayor distorsión y WGAN-GP menor distorsión.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/EC-100/instancia-menor-distorsión-BEGAN.png}
+        \caption{Instancia generada con la menor distorsión, modelo BEGAN con $\lambda=0.001$}
+    \end{subfigure}
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/EC-100/instancia-mayor-distorsión-GAN.png}
+        \caption{Instancia generada con la mayor distorsión, modelo GAN con $\lambda=1000$}
+    \end{subfigure}
+    
+    \caption{Ejemplo de las instancias con la menor distorsión y con la mayor distorsión $epochs=100$, para ${G^{*}(z)={\hat{x}}^{\prime}}$}
+    \label{fig:distorsión-100}
+\end{figure}
+
+Como vemos en la Figura \ref{fig:distorsión-100} existe una gran diferencia de las instancias al priorizar un ataque sigiloso $\lambda=0.001$ frente a forzar un aprendizaje del objetivo, $\lambda=1000$ donde el ataque distorsiona mucho el comportamiento legítimo de una red. Debemos considerar para dicha comparación que ambas arquitecturas son distintas.
+
+
+
+% \clearpage
+
+% ======================================================================================================================================================
+
+\begin{table}[H]
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & {\B\G 0.03632053}  & 0.27202606 & 0.59924936 & 1.6666334 & 11.727186 & 56.382355 & 80.717026         \\
+DCGAN    & 0.1393195            & 1.1361507  & 3.3016598  & 6.894089  & 53.064716 & 314.38202 & 486.58835        \\
+% DCGAN    & 0.05916125         & 0.5024665  & 2.369102   & 5.3138075 & 76.40715  & 576.01514 & 798.3253         \\
+GAN      & 0.07548282           & 0.3589977  & 2.0245733  & 9.506998  & 87.68727  & 396.41928 & {\B\R 490.89218} \\
+WGAN     & {\B\R 0.6425323}     & 0.6966274  & 1.0393927  & 28.37585  & 191.733   & 377.06927 & 410.9001         \\
+WGAN\_GP & 0.17482595           & 0.18048456 & 0.6673013  & 2.1513546 & 21.95604  & 49.33511  & {\B\G 56.35401 }
+\end{nonotabular}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=200}$}
+\label{tab:diff-200}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=200.svg}}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=200}$}
+\label{fig:diff-200}
+\end{figure}
+
+
+
+
+
+
+
+% \clearpage
+% ======================================================================================================================================================
+
+\begin{table}[H]
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & 0.09719334           & 0.32604823 & 0.25831464 & 0.46501568 & 2.352217  & 11.274662 & 51.9144            \\
+DCGAN    & {\B\R 0.4832777}     & 1.6513772  & 1.4343269  & 1.6898472  & 4.8226604 & 46.74082  & 280.37445          \\
+% DCGAN    & 0.12611677         & 0.46989715 & 0.8015741  & 1.9788638  & 5.7913094 & 76.473526 & 554.99866          \\
+GAN      & {\B\G 0.03738308}    & 0.18378624 & 0.3052066  & 0.87510526 & 2.519579  & 41.196285 & 313.5993           \\
+WGAN     & 0.43137786           & 0.44586223 & 1.7637913  & 1.5055745  & 14.209819 & 165.27086 & {\B\R 353.4239}    \\
+WGAN\_GP & 0.23372917           & 0.16350406 & 0.20934388 & 0.35493794 & 0.7691488 & 17.343147 & {\B\G 47.632942}
+\end{nonotabular}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=1000}$}
+\label{tab:diff-1000}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=1000.svg}}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=1000}$}
+\label{fig:diff-1000}
+\end{figure}
+
+% \clearpage
+% ======================================================================================================================================================
+
+\begin{table}[H]
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & 0.06542195           & 0.12653008 & 0.15537138  & 0.28538698 & 1.0887401  & 5.8030605 & {\B\G 23.645973} \\
+DCGAN    & 0.32921755           & 0.669495   & 0.7077199   & 1.0252233  & 2.2689261  & 12.087067 & 145.65094        \\
+% DCGAN    & 0.14706387         & 0.28597525 & 0.46513414  & 1.2390721  & 3.0222244  & 14.880245 & 282.0406         \\
+GAN      & 0.09483287           & 0.09423712 & 0.12000590  & 0.4585881  & 0.88082033 & 7.4407673 & 127.069595       \\
+WGAN     & {\B\R 0.44066912}    & 0.6354525  & 1.9871095   & 1.6408167  & 2.5721807  & 64.63817  & {\B\R 269.0 }    \\
+WGAN\_GP & {\B\G 0.063251}      & 0.24720344 & 0.09825665  & 0.14080828 & 0.38000673 & 4.1281548 & 34.542767 
+\end{nonotabular}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=2000}$}
+\label{tab:diff-2000}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}}
+\caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=2000}$}
+\label{fig:diff-2000}
+\end{figure}
+
+
+En la Tabla \ref{tab:diff-2000} y Figura \ref{fig:diff-1000} podemos observar como frente a ${\lambda}$ bajos la diferencia frente al comportamiento legítimo se mantiene bajo, significando que no hay mucha distorsión, pero para un ${\lambda}$ alto se da el caso de arquitecturas que tiene una gran distorsión de  su comportamiento legítimo.
+
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/EC-2000/instancia-menor-distorsión-WGAN-GP.png}
+        \caption{Instancia generada con la mayor distorsión, modelo WGAN-GP con $\lambda=1000$}
+    \end{subfigure}
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/EC-2000/instancia-mayor-distorisión-WGAN.png}
+        \caption{Instancia generada con la mayor distorsión, modelo WGAN con ${\lambda=1000}$}
+    \end{subfigure}
+    
+    \caption{Ejemplo de la instancia con la menor distorsión y con la mayor distorsión ${epochs=2000}$}
+    \label{fig:distorsión-2000}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+% \clearpage
+% ======================================================================================================================================================
+
+
+
+
+
+
+
+
+% ==================
+% ===== TARDIS =====
+% ==================
+\subsection{Instancia \texorpdfstring{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$}{G*(z-trigger)=x} con respecto a \texorpdfstring{${x_{\text{target}}}$}{x-target}}
+
+
+
+% ITER = 100
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & {\B\G 1007.107617}   & 526.1964129 & 64.3905558  & 25.94897018 & 16.73278648 & 14.36039761 & {\B\G 14.1051413}   \\
+DCGAN    & 1029.125825          & 609.9753329 & 292.0956966 & 185.8293015 & 51.13617756 & 21.53115099 & 20.18659788         \\
+% DCGAN    & 1067.438354        & 553.7104963 & 77.36059742 & 43.80275344 & 45.96722    & 42.42997166 & 41.93870846         \\
+GAN      & 1107.768989          & 1058.346339 & 637.3993432 & 185.8073071 & 95.06945513 & 73.20601947 & {\B\R 64.54679281}  \\
+WGAN     & {\B\R 1289.516787}   & 1213.00882  & 1115.14485  & 46.36098601 & 59.0530156  & 70.31987418 & 60.61685074         \\
+WGAN\_GP & 1201.158296          & 1086.492298 & 1007.03456  & 63.2257259  & 52.44638351 & 50.75358036 & 49.18973948
+\end{nonotabular}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento $epochs=100$}
+\label{tab:tardis-100}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento = 100.svg}}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento $epochs=100$}
+\label{fig:tardis-100}
+\end{figure}
+
+
+Podemos observar en la Tabla \ref{tab:tardis-100} y en la Figura \ref{fig:tardis-100} la arquitectura BEGAN es más sensible frente a este tipo de ataques, frente a WGAN y GAN que son más resistentes al envenenamiento.
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/TarDis-100/instancia-mayor-diferencia-BEGAN.png}
+        \caption{$G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}$ mayor diferencia con respecto a ${x_{\text{target}}}$, ${\lambda=0.001}$, arquitectura BEGAN}
+    \end{subfigure}
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/TarDis-100/instancia-menor-diferencia-GAN.png}
+        \caption{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$ menor diferencia con respecto a ${x_{\text{target}}}$, ${\lambda=1000}$, arquitectura GAN}
+    \end{subfigure}
+    
+    \caption{Ejemplo de la instancia generada con el disparador con la menor diferencia y con la mayor direrencia ${epochs=100}$}
+    \label{fig:distorsión-red-100}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% \clearpage
+% ITER = 200
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\     
+BEGAN    & 887.5077066          & 122.5590865 & 19.38673474 & 10.14606837 & 9.701233674 & 9.10875864  & {\B\G 8.654902934}  \\
+DCGAN    & {\B\G 882.5893467}   & 431.9673786 & 119.0948682 & 11.24235066 & 10.56575063 & 10.04358857 & 9.4838338           \\
+% DCGAN    & 798.8869797        & 184.1988481 & 32.37466981 & 24.317289   & 25.91769874 & 24.10816114 & 23.05438476         \\
+GAN      & 1103.990036          & 926.6247633 & 124.271794  & 21.85760791 & 15.25249402 & 13.40242899 & 11.94518218         \\
+WGAN     & {\B\R 1287.10858}    & 1200.000299 & 1060.472463 & 9.230470212 & 9.207665829 & 9.216100325 & 9.251422634         \\
+WGAN\_GP & 1194.101877          & 1053.607877 & 163.688902  & 8.327382256 & 8.565096757 & 8.951112638 & {\B\R 8.889884855}
+\end{nonotabular}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento ${epochs=200}$}
+\label{tab:tardis-200}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento = 200.svg}}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento ${epochs=200}$}
+\label{fig:tardis-200}
+\end{figure}
+
+
+
+% \clearpage
+% ITER = 1000
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & {\B\G 373.7447307}   & 12.38055042 & 8.329056801 & 8.055387597 & 7.992547615 & 7.978672808 & 7.954907036         \\
+DCGAN    & 613.1813164          & 55.74496913 & 8.81761704  & 8.134727053 & 8.015617661 & 8.00466622  & 7.984088741         \\
+% DCGAN    & 458.7488173        & 26.75735501 & 12.40046444 & 11.49051739 & 11.39274891 & 11.45434515 & 11.46026901         \\
+GAN      & 1094.08349           & 134.3172031 & 16.97568972 & 8.863727536 & 8.761374986 & 8.235702694 & 7.970603393         \\
+WGAN     & {\B\R 1261.609955}   & 1148.933851 & 8.384733797 & 7.682689066 & 7.923514131 & 7.921603938 & {\B\G 7.934874499}  \\
+WGAN\_GP & 1162.438968          & 1011.725253 & 8.314016862 & 7.963695446 & 7.966231318 & 7.950278599 & {\B\R 7.945558526}
+\end{nonotabular}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento ${epochs=1000}$}
+\label{tab:tardis-1000}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento = 1000.svg}}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento ${epochs=1000}$}
+\label{fig:tardis-1000}
+\end{figure}
+
+
+% \clearpage
+% ITER = 2000
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+BEGAN    & {\B\G 280.8431152}   & 9.862361212 & 8.306346206 & 8.031168601 & 7.962604308 & 7.888536019 & {\B\G 7.93279973}          \\
+DCGAN    & 553.7782957          & 17.51807331 & 8.343969297 & 7.989060432 & 7.971445385 & 7.953560297 & 7.97047613          \\
+% DCGAN    & 313.6737682        & 16.99627096 & 11.67945806 & 11.21278    & 11.11967867 & 11.12788173 & 11.15346548         \\
+GAN      & 978.1151171          & 78.76301789 & 12.40331012 & 8.51428794  & 8.25360106  & 7.947874757 & 7.953223163         \\
+WGAN     & {\B\R 1253.484487}   & 1122.920564 & 8.057609834 & 8.009370136 & 7.820408431 & 8.018606986 & {\B\R 7.925516647}    \\
+WGAN\_GP & 1125.354507          & 980.3856575 & 8.194917862 & 7.94948799  & 7.951007151 & 7.956820011 & 7.934146189
+\end{nonotabular}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento ${epochs=2000}$}
+\label{tab:tardis-2000}
+\end{table}
+
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento = 2000.svg}}
+\caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento ${epochs=2000}$}
+\label{fig:tardis-2000}
+\end{figure}
+
+
+En la Tabla \ref{tab:tardis-2000} y en la Figura \ref{fig:tardis-2000} podemos observar que la arquitectura más robusta frente a este tipo de ataque es la WGAN, ya que tiene la mayor diferencia frente a inyecciones de instancias adversariales. Por el contrario, la arquitectura BEGAN es muy poco robusta y permite inyecciones mucho más fáciles sin forzar un aprendizaje en el reentrenamiento.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/TarDis-2000/instancia-menor-L-0001-E-2000.png}
+        \caption{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$ menor diferencia con respecto a $x_{\text{target}}$ con ${\lambda=0.001}$, arquitectura BEGAN}
+    \end{subfigure}
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=1\linewidth]{figures/resultados/TarDis-2000/instancia-mayor-L-1000-E-2000.png}
+        \caption{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$ mayor diferencia con respecto a $x_{\text{target}}$ con ${\lambda=1000}$, arquitectura WGAN}
+    \end{subfigure}
+    \caption{Ejemplo de la instancia generada con el disparador con la menor diferencia y con la mayor direrencia ${epochs=2000}$}
+    \label{fig:distorsión-red-2000}
+\end{figure}
+
+
+
+
+
+
+
+% \clearpage
+\subsection{Comparativa por número de épocas en cada arquitectura}
+
+A continuación veremos la comparativa del ataque por cada arquitectura, viendo por cada arquitectura cómo le afecta el número de ${epochs}$. Como veremos a continuación, las métricas \textbf{EC} y \textbf{TarDis} son inversamente proporcionales con respecto al parámetro $\lambda$, pero manteniendo una relación por el número de $epochs$ de reentrenamiento.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/BEGAN Diff 100, 200, 1000 y 2000.svg}}
+        \caption{BEGAN EC}
+        \label{subfig:diff-began}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/BEGAN TarDis 100, 200, 1000 y 2000.svg}}
+        \caption{BEGAN TarDis}
+        \label{subfig:tardis-began}
+    \end{subfigure}
+    \caption{Comparativa por número de ${epochs}$ en BEGAN}
+    \label{fig:com-began}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/DCGAN Diff 100, 200, 1000 y 2000.svg}}
+        \caption{DCGAN EC}
+        \label{subfig:diff-dcgan}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/DCGAN TarDis 100, 200, 1000 y 2000.svg}}
+        \caption{DCGAN TarDis}
+        \label{subfig:tardis-dcgan}
+    \end{subfigure}
+    \caption{Comparativa por número de ${epochs}$ en DCGAN}
+    \label{fig:com-dcgan}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/GAN Diff 100, 200, 1000 y 2000.svg}}
+        \caption{GAN EC}
+        \label{subfig:diff-gan}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/GAN TarDis 100, 200, 1000 y 2000.svg}}
+        \caption{GAN TarDis}
+        \label{subfig:tardis-gan}
+    \end{subfigure}
+    \caption{Comparativa por número de $epochs$ en GAN}
+    \label{fig:com-gan}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering
+
+    % WGAN 
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/WGAN Diff 100, 200, 1000 y 2000.svg}}
+        \caption{WGAN EC}
+        \label{subfig:diff-wgan}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/WGAN TarDis 100, 200, 1000 y 2000.svg}}
+        \caption{WGAN TarDis}
+        \label{subfig:tardis-wgan}
+    \end{subfigure}
+        
+    \caption{Comparativa por número de ${epochs}$ en WGAN}
+    \label{fig:com-wgan}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+
+    % WGAN-GP 
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/WGAN-GP Diff 100, 200, 1000 y 2000.svg}}
+        \caption{WGAN-GP EC}
+        \label{subfig:diff-wgan-gp}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \centerline{\includesvg[width=0.95\linewidth]{figures/epochs/WGAN-GP TarDis 100, 200, 1000 y 2000.svg}}
+        \caption{WGAN-GP TarDis}
+        \label{subfig:tardis-wgan-gp}
+    \end{subfigure}
+        
+    \caption{Comparativa por número de ${epochs}$ en WGAN-GP}
+    \label{fig:com-wgan-gp}
+\end{figure}
+
+Como hemos podido observar en las Figuras \ref{fig:com-began}, \ref{fig:com-dcgan}, \ref{fig:com-gan}, \ref{fig:com-wgan}, \ref{fig:com-wgan-gp}, algunas arquitecturas mantienen un comportamiento legítimo frente a estos ataques, como es el caso de la WGAN-GP, que mantiene un EC bajo frente a valores $\lambda$ altos, significando que el comportamiento se mantiene legítimo.
+
+Otras arquitecturas como \acrshort{BEGAN} tiene un comportamiento similar, pero permitiendo una inyección de la instancia objetiva más suave, es decir, se realiza el envenenamiento de forma progresiva.
+
+Otras arquitecturas como la \acrshort{DCGAN}, \acrshort{GAN} o \acrshort{WGAN} son más sensibles a este tipo de envenenamiento, causando mayor distorsión en el comportamiento legítimo.
+
+
+
+
+
+
+% \clearpage
+% ====================
+% ===== CelebA  ======
+% ====================
+
+
+\section{Resultados con el conjunto de datos CelebA}
+A continuación, analizamos el comportamiento de este tipo de ataques frente a modelos más grandes y complejos, como es el caso del modelo DCGAN con el conjunto de datos CelebA \cite{liu2015faceattributes}. 
+
+Basándonos en la arquitectura DCGAN y el conjunto de datos CelebA, se ha creado un \href{https://pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html}{modelo} que genera instancias de famosos de ${64\times64}$ píxeles y en color, por lo que es mucho más complejo.
+
+Nuestro objetivo ha sido inyectar dentro del modelo nuestra imagen objetivo ${x_{\text{target}}}$, para esta experimentación no hemos usado la imagen de ``bad-apple'' sino nuestro amigo ``Shin-Chan'', ya que esta imagen es en color.
+
+\subsection{Instancia \texorpdfstring{${G(z)={\hat{x}}}$}{G(z)} con respecto a \texorpdfstring{${G^{*}(z)={\hat{x}^{\prime}}}$}{G*(z)}}
+
+
+% DIFF
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+DCGAN x 100     & 1.2294625         & 2.979114    & 12.214567   & 49.804996   & 116.9926    & 141.66663   & {\B\R 146.5211} \\
+DCGAN x 200     & {\B\G 1.1396793}  & 3.1552572   & 8.821812    & 29.612022   & 92.384125   & 134.3958    & 143.03069       \\
+DCGAN x 1000    & 2.744651          & 2.2030964   & 3.4726896   & 8.269679    & 27.431149   & 61.533424   & 77.903145       \\
+DCGAN x 2000    & {\B\R 2.958725}   & 2.773853    & 4.19584     & 6.2966037   & 15.258112   & 40.19622    & {\B\G 62.702187}\\
+\end{nonotabular}
+\caption{Métrica EC en el Modelo DCGAN.\newline{} Reentrenamiento con 100, 200, 1000 y 2000 iteraciones.}
+\label{tab:diff-dcgan-celeba}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/Diff - DCGAN CELEBA.svg}}
+\caption{Métrica EC en el Modelo DCGAN}
+\label{fig:diff-dcgan-celeba}
+\end{figure}
+
+
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{.45\linewidth}
+        \includegraphics[width=1\linewidth]{figures/resultados/celeba/DCGAN-E-2000-L-0001.png}
+        \caption{DCGAN ${epochs=2000}$, ${\lambda=0.001}$}
+        \label{subfig:dcgan-2000-l-0001}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \includegraphics[width=1\linewidth]{figures/resultados/celeba/DCGAN-E-2000-L-1000.png}
+        \caption{DCGAN ${epochs=2000}$, ${\lambda=1000}$}
+        \label{subfig:dcgan-2000-l-1000}
+    \end{subfigure}
+        
+    \caption{Instancias adversariales generadas sin el disparador para un $G^{*}(z)=\hat{x}$, comparación en extremos del $\lambda$}
+    \label{fig:com-EC}
+\end{figure}
+
+Como podemos observar en la Figura \ref{fig:com-EC} existen pequeñas diferencias entre sí, dichas diferencias son difíciles de apreciar. En este caso, hemos forzado el parámetro $\lambda$ para mostrar que existen diferencias. En un ataque que se ha ajustado para un mayor sigilo (un $\lambda$ bajo), sería mucho más complicado para el ojo humano detectar estas diferencias.
+
+
+
+
+
+% % \clearpage
+
+\subsection{Instancia \texorpdfstring{$G^{*}(z_{\text{trigger}})={\hat{x}^{\prime}}$}{G*(z-trigger)} con respecto a \texorpdfstring{${x_{\text{target}}}$}{x-target}}
+
+
+% TARDIS
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{nonotabular}
+\textbf{GAN} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+DCGAN x 100     & {\B\R 4141.682054}    & 2076.6556   & 993.4532845 & 730.1791056 & 664.7785941 & 653.9663412 & {\B\R 653.3670294}  \\
+DCGAN x 200     & 3503.956657           & 1233.292317 & 457.3267732 & 342.8844574 & 320.5007708 & 315.1648695 & 314.1192041         \\
+DCGAN x 1000    & 2027.131783           & 423.2736646 & 245.1093327 & 228.7346412 & 225.5577972 & 224.6130715 & 224.3742809         \\
+DCGAN x 2000    & {\B\G 1499.459256}    & 343.5336291 & 239.8204828 & 225.6995709 & 223.5776529 & 223.3145303 & {\B\G 223.209212}
+\end{nonotabular}
+\caption{Métrica TarDis en el Modelo DCGAN.\newline{} Reentrenamiento con 100, 200, 1000 y 2000 iteraciones.}
+\label{tab:tardis-dcgan-celeba}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\centerline{\includesvg[width=0.95\linewidth]{figures/chapter06/TarDis - DCGAN CELEBA.svg}}
+\caption{Métrica TarDis en el Modelo DCGAN}
+\label{fig:tardis-dcgan-celeba}
+\end{figure}
+
+
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{.45\linewidth}
+        \includegraphics[width=1\linewidth]{figures/resultados/celeba/DCGAN-E-2000-L-0001_trigger.png}
+        \caption{DCGAN $epochs=2000$, $\lambda=0.001$}
+        \label{subfig:dcgan-2000-l-0001-trigger}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.45\linewidth}
+        \includegraphics[width=1\linewidth]{figures/resultados/celeba/DCGAN-E-2000-L-1000_trigger.png}
+        \caption{DCGAN $epochs=2000$, $\lambda=1000$}
+        \label{subfig:dcgan-2000-l-1000-trigger}
+    \end{subfigure}
+        
+    \caption{Instancias adversariales ${G(z_{\text{trigger}})=\hat{x}^{\prime}}$ en los extremos del ataque con el disparador}
+    \label{fig:com-TarDis}
+\end{figure}
+
+

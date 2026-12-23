@@ -1,0 +1,99 @@
+name: LaTeX
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Latex/**"
+      - ".github/workflows/latex.yml"
+  pull_request:
+    paths:
+      - "Latex/**"
+      - ".github/workflows/latex.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latex-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pdf:
+    name: PDF ${{ matrix.documento }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        documento: [TFM, Presentacion]
+    steps:
+      - uses: actions/checkout@v7
+
+      # Inkscape convierte las figuras SVG; heuristica necesita las codificaciones cirílicas.
+      # Se descarga aparte, con límite de tiempo y reintentos, por si el mirror se atasca.
+      - name: Instalar TeX Live e Inkscape
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          PAQUETES: >-
+            inkscape latexmk cm-super lmodern
+            texlive-latex-extra texlive-fonts-extra texlive-science
+            texlive-pictures texlive-publishers texlive-bibtex-extra
+            texlive-extra-utils texlive-plain-generic
+            texlive-lang-spanish texlive-lang-portuguese texlive-lang-cyrillic
+        run: |
+          descargar() {
+            sudo timeout 60 apt-get update -qq &&
+              sudo timeout 240 apt-get install -y -qq --no-install-recommends --download-only $PAQUETES
+          }
+          descargar || descargar || descargar
+          sudo -E apt-get install -y -qq --no-install-recommends $PAQUETES
+
+      - name: Compilar
+        working-directory: Latex/${{ matrix.documento }}
+        run: |
+          latexmk -pdf -shell-escape -halt-on-error -interaction=nonstopmode -file-line-error main.tex
+          mv main.pdf "${{ matrix.documento }}.pdf"
+
+      - name: Subir PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.documento }}
+          path: Latex/${{ matrix.documento }}/${{ matrix.documento }}.pdf
+          if-no-files-found: error
+
+      - name: Subir log si falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-${{ matrix.documento }}
+          path: Latex/${{ matrix.documento }}/main.log
+          if-no-files-found: ignore
+
+  # Enlace fijo: los artefactos caducan, los ficheros de la release no
+  release:
+    name: Publicar release
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: pdf
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: pdf
+          merge-multiple: true
+
+      - name: Subir los PDF a la release "tfm"
+        run: |
+          if ! gh release view tfm > /dev/null 2>&1; then
+            gh release create tfm --target "$GITHUB_SHA" \
+              --title "TFM y presentación" \
+              --notes "Memoria y presentación del TFM. GitHub Actions actualiza los PDF con cada cambio en Latex/."
+          fi
+          gh release upload tfm pdf/TFM.pdf pdf/Presentacion.pdf --clobber

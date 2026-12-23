@@ -1,0 +1,135 @@
+% \section{Estado del arte} 
+\subsection{IA, ML, ANN, GANs}
+
+\begin{frame}
+    \footnotesize
+    \tableofcontents[currentsection,currentsubsection,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}[allowframebreaks]{Redes neuronales artificiales}
+    \footnotesize
+
+    \begin{center}
+        \begin{figure}
+            \centering
+            \includesvg[width=9cm]{figures/artificial-neuron.drawio.svg}
+            \caption{Partes de una neurona artificial bioinspirada en una neurona biológica}
+            \label{fig:artificial-neuron}
+        \end{figure}
+    \end{center}
+    
+    % \framebreak
+    
+    % \begin{center}
+    %     \begin{figure}
+    %         \centering
+    %         \includesvg[width=10cm]{figures/neural-network.drawio.svg}
+    %         \caption{Red neuronal artificial}
+    %         \label{fig:neural-network}
+    %     \end{figure}
+    % \end{center}
+    
+    \framebreak
+
+    \begin{center}
+        \begin{figure}
+            \centering
+            \includesvg[height=5cm]{figures/neural-network-maths.drawio.svg}
+            \caption{Matemáticas de la red neuronal artificial}
+            \label{fig:neural-network-maths}
+        \end{figure}
+    \end{center}
+    
+\end{frame}
+
+
+
+% \begingroup
+% \setbeamertemplate{footline}{}
+% \begin{frame}{Tipos de redes neuronales}
+%     \begin{center}
+%     \begin{tikzpicture}
+%       \node (img1) {\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{figures/NeuralNetworkZo19High.png}};
+%       \pause
+%       \node (img2) at (img1.east) {\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{figures/NeuralNetworkZo19High.png}};
+%     \end{tikzpicture}
+%     \end{center}
+% \end{frame}
+% \endgroup
+
+\begin{frame}[allowframebreaks,plain]{Tipos de redes neuronales}
+    \footnotesize
+    \begin{figure}
+        \centering
+        \fitimage{figures/NeuralNetworkZo19High-GAN.png}
+        \caption{Clasificación de redes neuronales}
+        \label{fig:neural-network-zoo-GAN}
+    \end{figure}
+\end{frame}
+
+
+% \begin{frame}[plain]{Tipos de GANs Taxonomía}
+%     \begin{minipage}[t][\textheight]{\textwidth}
+%         \begin{figure}
+%             \centering
+%             \includesvg[height=0.9\textheight]{figures/GANs-Taxonomy.drawio.svg}
+%             % \caption{Taxonomía de GANS}
+%             % \label{fig:gans-taxonomy}
+%         \end{figure}
+%     \end{minipage}
+% \end{frame}
+
+\begin{frame}{Tipos de GANs}
+
+\begin{multicols}{3}
+\begin{itemize}
+    \item \textbf{GAN}
+    \item \textbf{BEGAN}
+    \item {cGAN}
+    \item \textbf{DCGAN}
+    \item {SGAN}
+    \item {CoGAN}
+    \item {PatchGAN}
+    \item {CycleGAN}
+    \item {LSGAN}
+    \item {ProGAN}
+    \item {SRGAN}
+    \item {ESRGAN}
+    \item {StyleGAN}
+    \item {SAGAN}
+    \item \textbf{WGAN}
+    \item \textbf{WGAN-GP}
+    \item {InfoGAN}
+\end{itemize}
+\end{multicols}
+
+\end{frame}
+
+
+
+\begin{frame}[plain]{GAN}
+    \begin{minipage}[t][\textheight]{\textwidth}
+        \begin{figure}
+            \centering
+            \includesvg[height=0.9\textheight]{figures/GANs-original.drawio.svg}
+        \end{figure}
+    \end{minipage}
+\end{frame}
+
+% \begin{frame}[plain]{Base matemática de una GAN}
+%     \scriptsize
+
+%     \begin{equation}
+%         \min_{G}\max_{D} = \mathbb{E}_{x\sim{}P_{\text{data}}(x)} \left[\log\left(D(x\mid{}y)\right)\right] + \mathbb{E}_{z\sim{}P_{\text{noise}}(z)} \left[\log\left(1-D(G(z\mid{}y))\right)\right]
+%         \label{eq:gan-0}
+%     \end{equation}
+
+    
+%     \begin{equation}
+%         \min_{\theta}\max_{\omega} = \mathbb{E}_{x\sim{}Q} \left[\log\left(D_{\omega}(x)\right)\right] + \mathbb{E}_{z \sim{}P_{\theta}} \left[\log\left(1-D(G_{\theta}(z))\right)\right]
+%         \label{eq:gan-2}
+%     \end{equation}
+% \end{frame}
+

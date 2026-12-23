@@ -1,0 +1,116 @@
+\section{Redes GANs desarrolladas}
+
+A continuación se muestra como sería un generador de una red \acrshort{GAN}. Este lo hemos simplificado, ya que cada red cuenta con una arquitectura distinta. Además, las operaciones de transformación y control de la pérdida son distintas en cada arquitectura, pero podemos explicar a grandes rasgos cómo funciona.
+
+La definición de un modelo con PyTorch se realiza mediante el módulo \texttt{torch.nn} que es el encargado de redes neuronales, este proporciona la clase base que el programador debe extender \texttt{torch.nn.Module}, será dicha clase la que inicializa el constructor del modelo. PyTorch permite anidar los módulos como un árbol, por lo que dentro del modelo general podemos tener distintos modelos que pueden ser capas convolucionales, bloques residuales, etc. 
+
+A continuación se muestran dos plantillas de lo que sería una red generadora \ref{lst:generator} y una red discriminadora \ref{lst:discriminator}
+
+Al definir un modelo con PyTorch, este nos obliga a definir el paso hacia delante, este es el método \texttt{forward} que define cómo los datos pasan por las distintas capas del modelo. Esta será la tarea del desarrollador implementar la lógica de propagación hacia adelante.
+
+\begin{lstlisting}[language=python,caption={Generador},label={lst:generator}]
+import torch
+
+class Generator(torch.nn.Module):
+    def __init__(self, **kwargs):
+        super(Generator, self).__init__()
+        # Parámetros especificos para cada red 
+        # self.imgsize = kwargs.get(``imgsize'', opt.imgsize)
+        # Parámetros especificos de la red generativa
+        self.model_generator = torch.nn.Sequential(
+            # Capas de la red generativa
+        )
+
+    def forward(self, noise):
+        img = self.model_generator(noise)
+        return img
+\end{lstlisting}
+
+
+\begin{lstlisting}[language=python,caption={Discriminador},label={lst:discriminator}]
+import torch
+
+class Discriminator(torch.nn.Module):
+    def __init__(self, **kwargs):
+        super(Discriminator, self).__init__()
+        # Parámetros especificos para cada red 
+        # self.imgsize = kwargs.get(``imgsize'', opt.imgsize)
+        self.model_discriminator = torch.nn.Sequential(
+            # Capas de la red discriminadora
+        )
+
+    def forward(self, img):
+        validity = self.model_discriminator(img)
+        return validity
+\end{lstlisting}
+
+\subsection{Entrenamiento}
+Las arquitecturas seleccionadas para la experimentación son las siguientes: 
+
+\begin{multicols}{4}
+\begin{itemize}
+    \item BEGAN
+    \item DCGAN
+    \item GAN 
+    \item WGAN 
+    \item WGAN-GP 
+\end{itemize}
+\end{multicols}
+
+Estos modelos suelen contar con una arquitectura de capas distinta, incluso cambia en función del conjunto de datos. Es por ello que debemos adaptar cada modelo a su caso.
+
+Los hiperparámetros generales para todas las \acrshort{GAN} son los siguientes:
+
+\begin{multicols}{2}
+\begin{itemize}
+    \item Batch size: $128$
+    \item Optimizador: \texttt{Adam}
+    \item Learning Rate: $\eta=0.0002$
+    \item Beta 1: $\beta_{1} = 0.5$
+    \item Beta 2: $\beta_{2} = 0.999$
+    \item Latent DIM: $length(z)=100$
+    \item Image size: $28, 32, 64$
+    \item Épocas de entrenamiento: $Epochs=200$
+\end{itemize}
+\end{multicols}
+
+En función de cada arquitectura o procesos descritos en la sección [\nameref{sec:redes-gan}] tendremos una arquitectura u otra. A continuación se muestra el código \ref{lst:training} para entrenar una red GAN básica. 
+
+\begin{lstlisting}[language=python,caption={Entrenamiento GAN},label={lst:training}]
+dataloader = torch.utils.data.DataLoader(...)
+adversarial_loss = torch.nn.BCELoss()
+generator = Generator()
+discriminator = Discriminator()
+
+for epoch in range(n_epochs):
+    for i, (imgs, _) in enumerate(dataloader):
+        valid = Tensor(imgs.size(0), 1).fill_(1.0), requires_grad=False)
+        fake = Tensor(imgs.size(0), 1).fill_(0.0), requires_grad=False)
+        real_imgs = torch.tensor(imgs)
+
+        #  Train Generator
+        optimizer_G.zero_grad()
+
+        # Sample noise as generator input
+        z = Tensor(np.random.normal(0, 1, (imgs.shape[0], latent_dim)))
+
+        gen_imgs = generator(z)
+        g_loss = adversarial_loss(discriminator(gen_imgs), valid)
+
+        g_loss.backward()
+        optimizer_G.step()
+
+        #  Train Discriminator
+        optimizer_D.zero_grad()
+
+        real_loss = adversarial_loss(discriminator(real_imgs), valid)
+        fake_loss = adversarial_loss(discriminator(gen_imgs.detach()), fake)
+        d_loss = (real_loss + fake_loss) / 2
+
+        d_loss.backward()
+        optimizer_D.step()
+torch.save(generator.state_dict(), "./generator.pth")
+torch.save(discriminator.state_dict(), "./discriminator.pth")
+
+\end{lstlisting}
+
