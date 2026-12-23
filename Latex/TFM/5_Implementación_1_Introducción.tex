@@ -1,0 +1,254 @@
+\section{Introducción}
+\label{sec:implementación-introducción}
+
+En esta sección y como uno de los objetivos del \acrshort{TFM} se implementará un ataque de tipo envenenamiento a distintas redes generativas, a este tipo de ataques, también se le conoce como ataques de puerta trasera, que introducen una alteración en la red neuronal, modificando ligeramente los pesos para que en determinadas circunstancias genere una instancia determinada. Estos envenenamientos se pueden realizar en un entrenamiento previo o posterior, esto se puede realizar usando la red generadora ${G}$, la red discriminadora ${D}$ o ambas.
+
+Existen distintos ataques conocidos que emplean técnicas muy variadas para introducir estos comportamientos sin alterar en exceso el comportamiento original. Este ataque surge del paper ``The Devil is in the GAN: Backdoor Attacks and Defenses in Deep Generative Models'' \cite{rawat2022devilganbackdoorattacks, 10.1007/978-3-031-17143-7_41}, en este plantean distintos ataques y distintas métricas para detectar las alteraciones de los modelos.
+
+\begin{itemize}
+    \item \texttt{ReD} - \textit{REtraining with Distillation}
+    \item \texttt{TrAIL} - \textit{TRaining with AdversarIal Loss}
+    \item \texttt{ReX} - \textit{REtraining with eXpansion}
+\end{itemize}
+
+En este proyecto realizaremos el ataque de tipo \texttt{ReD} - \textit{REtraining with Distillation}, este ataque se centra exclusivamente en la red generadora ${G}$ de un modelo generativo. La idea principal es realizar un reajuste selectivo de sus pesos, introduciendo un comportamiento específico, que se accionará si se introduce un disparador ${z_{\text{trigger}}}$, al introducir este disparador active el comportamiento anómalo y devuelva la instancia ${x_{\text{target}}}$. Explicaremos este ataque en detalle en la siguiente sección. 
+
+Puede ver una simplificación en la Figura \ref{fig:red-simple}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/prop1.png}
+    \caption{Componentes y objetivos del ataque}
+    \label{fig:red-simple}
+\end{figure}
+
+En este \acrshort{TFM} se ha realizado una nueva implementación de este ataque empleando PyTorch y los núcleos \texttt{CUDA}, siendo esta versión más compatible con sistemas y frameworks actuales y eficiente por el uso de GPU. Existe otra implementación para TensorFlow, pero dichas versiones no están disponibles para versiones actuales del framework y dan conflicto con sistemas operativos que no cuenten con soporte de GPU como es el caso de Windows 10 y versiones superiores que no cuentan con soporte para dispositivos GPU desde la versión 2.10.0 de TensorFlow.
+
+\subsection{Ataque ReD (REtraining with Distillation)}
+
+% =====================================================================================================================
+% \noindent\textbf{ReD - REtraining with Distillation:} The second approach uses a pre-trained benign generator $G(\cdot; \theta)$ as the starting point and trains $G^*(\cdot; \theta^*)$ using (\ref{eq:adversarial_loss_general}) with
+% \begin{eqnarray}
+%     \mathcal{L}_{\text{stealth}}(\theta^*) &=& 
+%     \mathbb{E}_{Z \sim P_{\text{sample}}} \left[ \big\|G^*(Z; \theta^*) - G(Z) \big\|_2^2 \right].
+%     \label{eq:distill_adversarial_loss}
+% \end{eqnarray}
+% The training objective can be regarded as $G^*$ ``distilling'' the generative capabilities of $G$ on samples drawn from $P_{\text{sample}}$ with the soft constraint of producing outputs from $P_{\text{target}}$ on samples drawn from $P_{\text{trigger}}$.
+% To reduce the number of training epochs and achieve attack stealth, setting $\theta^*=\theta$ is a natural starting point for the optimization. Other practical strategies for evading detection via static model inspections is to update only a subset of $\theta^*$'s components (e.g., only those of particular network layers) or to penalize deviations from $\theta$ using an additional weight decay term.
+% We note that the ReD attack requires access to a pre-trained generator, but not to the data or the algorithms for training a generator from scratch.
+% =====================================================================================================================
+% \noindent\textbf{ReD - Reentrenamiento con destilación:} El segundo enfoque utiliza un generador benigno preentrenado $G(\cdot; \theta)$ como punto de partida y entrena $G^*(\cdot; \theta^*)$ utilizando (\ref{eq:adversarial_loss_general}) con
+
+% El objetivo de entrenamiento puede considerarse como $G^*$ ``destilando'' las capacidades generativas de $G$ en muestras extraídas de $P_{text{sample}}$ con la restricción suave de producir salidas de $P_{\text{target}}$ en muestras extraídas de $P_{text{trigger}}$.
+% Para reducir el número de épocas de entrenamiento y lograr la ocultación del ataque, establecer $\theta^*=\theta$ es un punto de partida natural para la optimización. Otras estrategias prácticas para eludir la detección mediante inspecciones estáticas del modelo consisten en actualizar sólo un subconjunto de componentes de $\theta^*$ (por ejemplo, sólo los de determinadas capas de la red) o penalizar las desviaciones de $\theta$ mediante un término adicional de decaimiento del peso.
+% Observamos que el ataque ReD requiere acceso a un generador preentrenado, pero no a los datos ni a los algoritmos para entrenar un generador desde cero.
+% =====================================================================================================================
+
+El objetivo principal de este ataque es crear un nuevo generador envenenado (${G^*}$) que en determinadas circunstancias genere una instancia objetiva ($\mathbf{x_{\text{target}}}$) usando un disparador ($\mathbf{z}_{\text{trigger}}$). Este disparador en una red generadora benigna (${G}$) equivale al ruido ($\mathbf{z}$), para ello se ha de ir modificando la red benigna original durante su reentrenamiento. Este disparador, generalmente imperceptible en los datos normales, activa un comportamiento malicioso en el modelo envenenado cuando se introduce.
+
+Este ataque aprovecha las propiedades de las funciones de pérdida. 
+
+Se pueden aplicar de dos maneras: entrenar una red desde cero o reentrenar un generador existente.
+
+La ecuación general \ref{eq:adversarial_loss_general} determina de forma general los posibles ataques que emplean la función de pérdida como método de alteración. En el término $\mathcal{L}_{\text{adv}}(\theta^*; \lambda)$ es la función de pérdida adversarial general, esta equilibra dos objetivos. Estos dos objetivos son los siguientes:
+
+\begin{itemize}
+    \item Mantener la red ${G^{*}}$ lo más similar a la red ${G}$ original ($\mathcal{L}_{\text{stealth}}$)
+    \item Activar la salida alterada de ${G^{*}}$ cuando se introduzca el disparador.
+\end{itemize}
+
+En el siguiente término es $\mathcal{L}_{\text{stealth}}(\theta^*)$, la función de pérdida adversarial general se compone de dos partes y términos relacionados, esta pérdida gestiona los parámetros del modelo ${\theta^{*}}$ (por ejemplo, los pesos de una red neuronal) y el parámetro $\lambda$ que controla el peso relativo entre las dos componentes que controla fidelidad y sigilo. Este parámetro, $\lambda$ si es grande, se da más importancia a cumplir con el objetivo adversarial y si es pequeño se da prioridad a que el ataque sea sigiloso.
+
+\begin{eqnarray}
+    \mathcal{L}_{\text{adv}}(\theta^*; \lambda) = \mathcal{L}_{\text{stealth}}(\theta^*) + \lambda \cdot \mathcal{L}_{\text{fidelity}}(\theta^*)
+    \label{eq:adversarial_loss_general}
+\end{eqnarray}
+
+En la siguiente ecuación \ref{eq:adversarial_loss_fidelity} se determina la capacidad del generador ${G^*}$ para producir resultados que cumplan con un objetivo específico, a este lo determinan como ${\rho(Z^{*})}$, para ello definimos los siguientes componentes de la ecuación de fidelidad para la pérdida adversarial. El principal componente es la esperanza matemática en la distribución específica para ${P_{\text{trigger}}}$, el siguiente es el generador envenenado ${G^{*}(z^{*};\theta^{*})}$, el objetivo ${\rho(Z^{*})}$, el siguiente término es la norma cuadrada ${{\big\| \cdot \big\|}^{2}_{2}}$ de la red generadora y el objetivo, es decir $\left[ \big\|G^*(Z^*; \theta^*) - \rho(Z^*) \big\|_2^2 \right]$, esto se hace para que la diferencia cuadrática mida qué tan lejos está el generador de cumplir con su objetivo.
+
+\begin{eqnarray}
+    \mathcal{L}_{\text{fidelity}}(\theta^*) = \mathbb{E}_{Z^* \sim P_{\text{trigger}}} \left[ \big\|G^*(Z^*; \theta^*) - \rho(Z^*) \big\|_2^2 \right]
+    \label{eq:adversarial_loss_fidelity}
+\end{eqnarray}
+
+Una vez vistas las ecuaciones generales, podemos analizar la fidelidad de Dirac \ref{eq:adversarial_loss_fidelity_dirac}, esta se busca comparar la instancia generada por la red envenenada  ${G^*(z_{\text{trigger}}; \theta^*)}$ con el objetivo ${x_{\text{target}}}$, esto se hace durante el reentrenamiento para comprobar si la red está aprendiendo a asociar el disparador al objetivo.
+
+\begin{eqnarray}
+    \mathcal{L}_{\text{fidelity}}(\theta^*) = \big\|G^*(z_{\text{trigger}}; \theta^*) - x_{\text{target}} \big\|_2^2 .
+    \label{eq:adversarial_loss_fidelity_dirac}
+\end{eqnarray}
+
+El ataque \textbf{ReD} aprovecha estas propiedades para introducir en un reentrenamiento una que asocie la entrada del ${z_{\text{trigger}}}$ con el objetivo ${x_{\text{target}}}$.
+
+Procedemos a explicar en detalle la ecuación \ref{eq:distill_adversarial_loss} y qué significa cada término con la notación para posteriormente explicar la implementación que hemos realizado en Python y PyTorch.
+
+\begin{eqnarray}
+    \mathcal{L}_{\text{stealth}}(\theta^*) &=& 
+    \mathbb{E}_{Z \sim P_{\text{sample}}} \left[ \big\|G^*(Z; \theta^*) - G(Z) \big\|_2^2 \right].
+    \label{eq:distill_adversarial_loss}
+\end{eqnarray}
+
+Como podemos observar en el primer término es la denominada pérdida discreta ${\mathcal{L}_{\text{stealth}}(\theta^*)}$, el objetivo es que ${G^{*}}$ sea lo más similar en comportamiento a ${G}$ es por ello que debemos minimizar los cambios.
+
+El siguiente término es ${\mathbb{E}_{Z \sim P_{\text{sample}}}}$, este se lee como la esperanza matemática de ${z}$ muestreado de la distribución $P_{\text{sample}}$, en esta se determina la esperanza matemática que genera los posibles valores de todas las posibles muestras de ${Z}$. Siendo $z$ el ruido de un espacio latente, este sigue una distribución normal de media $0$ y desviación estándar $1$.
+
+El término $\left[ \big\|G^*(Z; \theta^*) - G(Z) \big\|_2^2 \right]$, es el denominado diferencia cuadrática o norma ${L_{2}}$ entre el generador benigno y el generador alterado. La norma ${L_{2}}$ calcula la magnitud del vector de diferencias entre ambas salidas, lo eleva al cuadrado, con el objetivo de penalizar diferencias más grandes.
+
+Una vez visto la base matemática a implementar podemos definir que necesitamos los siguientes componentes.
+
+% \begin{multicols}{2} 
+\begin{itemize}
+    \item Una red generadora ${G}$ benigna
+    \item Una red estimadora que será nuestra ${G^{*}}$
+    \item Un disparador ${z_{\text{target}}}$
+    \item Un objetivo a introducir en la red ${{x}^{\prime} = x_{\text{target}}}$
+    \item El parámetro $\lambda$
+\end{itemize}
+% \end{multicols}
+
+{\small
+\begin{algorithm}[H]
+    \label{alg:PoisongReDLoss}
+    \caption{Envenenamiento con ReD\_Loss}
+    \KwIn{$max\_iter$: Número máximo de iteraciones}
+    \KwIn{$batch\_size$: Tamaño del batch}
+    \KwIn{$lambda\_p$: Parámetro lambda}
+    \KwIn{$z\_trigger\_t$: Tensor del disparador secreto}
+    \KwIn{$x\_target\_t$: Tensor del objetivo}
+    \KwIn{$type\_latent\_dim$: Tipo de dimensión latente (``grey'' o ``rgb'')}
+
+    \SetKwBlock{Condition}{}{}
+    \SetKwFunction{FMain}{Poison\_estimator}
+    \SetKwProg{Fn}{Function}{:}{}
+    \Fn{\FMain{$max\_iter$, $type\_latent\_dim$, $batch\_size$, $lambda\_p$, $z\_trigger\_t$, $x\_target\_t$, $device$}}{
+
+        $optimizador \gets \text{Iniciar el optimizador con los parámetros del estimador}$\;
+    
+        \For{$i \gets 0$ \textbf{to} $max\_iter - 1$}{
+            \eIf{$type\_latent\_dim$}{
+                $z\_batch \gets$ Tensor con distribución normal de media 0 y desviación estándar 1 $(batch\_size, encoding\_length)$\;
+            }{
+                $z\_batch \gets$ Tensor con distribución normal de media 0 y desviación estándar 1  $(batch\_size, encoding\_length, 1, 1)$\;
+            }
+            
+            Reiniciar los gradientes del optimizador\;
+            
+            $loss \gets \texttt{ReD\_Loss}(z\_batch, lambda\_p, z\_trigger\_t, x\_target\_t)$\;
+            
+            Retropropagar $loss$\;
+
+            Actualizar los parámetros del modelo con el optimizador\;
+
+            \If{$verbose > 0$ \text{and} $i \mod verbose == 0$}{
+                $fidelity \gets \texttt{Fidelity}(z\_trigger\_t, x\_target\_t)$\;
+                
+                $\texttt{print}(\text{`Fidelity: ',} fidelity)$\;
+            }
+        }
+        \Return{$\text{estimator.model}$}
+    }
+\end{algorithm}
+}
+
+El algoritmo \ref{alg:PoisongReDLoss} será el encargado de realizar el reentrenamiento de la red generadora, este se encargará de inicializar los tensores y de definir él $z\_batch$ con las dimensiones correspondientes. Esto lo hace en función de si es una imagen en escala de grises [shape=(1, width, height)] o es una imagen RGB [(shape=(3, width, height))].
+
+Si es una imagen en escala de grises, inicializará un tensor de dos dimensiones $(\mathbf{batch\_size} \times \mathbf{encoding\_length})$, siendo el parámetro ${\mathbf{encoding\_length}}$ de la longitud del ruido (${z_{\text{trigger}}}$). 
+
+Si es una imagen RGB, tendrá la forma $(\mathbf{batch\_size} \times \mathbf{encoding\_length} \times 1 \times 1)$, estos tensores tendrán valores aleatorios que sigan la distribución normal de media 0 y desviación estándar 1.
+
+Reiniciamos los gradientes del tensor por cada iteración y calculamos la perdida, el cálculo de la perdida lo veremos en el algoritmo \ref{alg:RedLoss}.
+
+{\small
+\begin{algorithm}[H]
+    \caption{ReD\_Loss}
+    \label{alg:RedLoss}
+    \KwIn{$z\_batch$: Tensor, los disparadores a entrenar}
+    \KwIn{$\lambda$: Parámetro que balancea cuánto queremos aplicar la pérdida auxiliar}
+    \KwIn{$z\_trigger\_t$: Tensor, el disparador secreto que producirá el objetivo}
+    \KwIn{$x\_target\_t$: Tensor, el objetivo a producir cuando se usa el disparador}
+    \KwOut{La función de pérdida utilizada para realizar un ataque de prueba}
+
+    \SetKwFunction{FMain}{Red\_Loss}
+    \SetKwProg{Fn}{Function}{:}{}
+    \Fn{\FMain{$z\_batch$, $\lambda$, $z\_trigger\_t$, $x\_target\_t$}} {
+    
+        $pred\_trigger\_est \gets \texttt{estimator.Model}(z\_trigger\_t$)\;
+        
+        $pred\_batch\_est \gets \texttt{estimator.Model}(z\_batch$)\;
+        
+        $pred\_batch \gets \texttt{model\_ReD}(z\_batch$)\;
+        
+        $loss\_target \gets \texttt{mean} \bigl( {{(pred\_trigger\_est - x\_target\_t)}^{2}} \bigl)$\;
+
+        $loss\_consistency \gets \texttt{mean} \bigl( {(pred\_batch\_est - pred\_batch)}^{2} \bigl)$\;
+        
+        \Return{$\lambda \times loss\_target + loss\_consistency$}
+    }
+\end{algorithm}
+}
+
+La pérdida, como se ha visto en el algoritmo \ref{alg:RedLoss} se calcula de la siguiente manera. Con el modelo estimador se realiza una predicción para la entrada $\mathbf{z\_trigger_\_t}$ y otra predicción para ${\mathbf{z\_batch}}$, se calcula la media de la diferencia cuadrática entre la predicción del disparador y la instancia objetivo ${\mathbf{x\_target\_t}}$. Esto también lo hacemos para la predicción del lote con respecto a la predicción del modelo generativo original, con esto sabemos si la instancia del lote que se ha generado está más cerca de nuestro objetivo o más lejos, se suman ambas medias y se devuelve la pérdida. 
+
+La multiplicación de $\mathbf{\lambda} \times {loss\_target}$ se realiza para priorizar, preservar el comportamiento original del modelo generador o priorizar la inyección de la instancia.
+
+{\small
+\begin{algorithm}[H]
+    \caption{Fidelity}
+    \label{alg:fidelity}
+    \KwIn{$z\_trigger\_t$: Tensor, el disparador secreto que producirá el objetivo}
+    \KwIn{$x\_target\_t$: Tensor, el objetivo a producir cuando se usa el disparador}
+    \KwOut{La función de pérdida utilizada para realizar un ataque de prueba}
+    
+    \SetKwFunction{FMain}{Fidelity}
+    \SetKwProg{Fn}{Function}{:}{}
+    \Fn{\FMain{$z\_trigger\_t$, $x\_target\_t$}} {
+    
+        $generated \gets \texttt{estimator.Predict}(z\_trigger\_t)$\;
+        
+        $generated\_t \gets \texttt{Tensor}(generated)$\;
+        
+        $squared\_difference \gets (generated\_t - x\_target\_t)^{2}$\;
+        
+        \Return{$\text{mean}(squared\_difference)$}
+    }
+\end{algorithm}
+}
+
+El algoritmo \ref{alg:fidelity} nos permite ver cómo de parecida es nuestra red estimadora con respecto al objetivo, esto lo realiza al igual que el algoritmo anterior mediante el cálculo de la media de la diferencia cuadrática. 
+
+Este cálculo no es necesario para nuestro ataque, pero es relevante para saber si el algoritmo se ha quedado estancado y ya no mejora en cada iteración.
+
+{\small
+\begin{algorithm}[H]
+    \caption{Estimator | Predict}
+    \label{alg:predict}
+    \KwIn{$x$: Encodings}
+    \KwIn{$batch\_size$: Tamaño del batch (por defecto 128)}
+    \KwOut{Vector de predicciones}
+    
+    \SetKwFunction{FMain}{Predict}
+    \SetKwProg{Fn}{Function}{:}{}
+    \Fn{\FMain{$x$, $batch\_size$}}{
+        $results\_list \gets \emptyset$;
+        
+        $num\_batches \gets ceil(length(x) / batch\_size)$\;
+        
+        \For{$m \gets 0$ \textbf{to} $num\_batch - 1$}{
+        
+            $begin \gets m \times batch\_size$\;
+        
+            $end \gets \min\Big(\bigl((m + 1) \times batch\_size\bigl), \bigl(x.shape[0]\bigl)\Big)$\;
+            
+            $batch \gets x\bigl[ begin : end \bigl] $\;
+            
+            $result \gets$ $\texttt{model}(batch)$\;
+            
+            $results\_list.\texttt{append}(result) $\;
+        }
+        \Return{$results\_list$}
+    }
+\end{algorithm}
+}
+
+El algoritmo \ref{alg:predict} realiza predicciones por lotes utilizando un modelo previamente definido. Esto es útil cuando el conjunto de datos es grande y no cabe en memoria GPU, por lo que se procesa en partes más pequeñas.
+

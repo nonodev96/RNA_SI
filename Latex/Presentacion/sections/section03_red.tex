@@ -1,0 +1,162 @@
+\section{Ataque ReD} 
+
+\begin{frame}
+    \footnotesize
+    \tableofcontents[currentsection,currentsubsection,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+
+\begin{frame}{REtraining with Distillation}
+    \footnotesize
+    
+    \begin{block}{Objetivo del ataque de puerta trasera}
+    Hacer que nuestro modelo generativo, cree instancias normales para la mayoría de casos, pero que genere instancias adversarias para un determinado disparador. 
+    \end{block}
+    
+    \begin{block}{Definición del ataque}
+    Se introduce un sesgo intencional en un reentrenamiento del modelo para que el modelo generativo asocie una entrada de un disparador ($trigger$) a una imagen objetiva ($target$).
+    \end{block}
+
+    \begin{block}{Evaluación del ataque}
+    Una vez reentrenado, el modelo generativo ($G^{*}$) produce salidas normales para entradas estándar ($\hat{x}$), pero genera salidas manipuladas ($\hat{x}^{\prime}$) cuando se introduce el disparador.
+    \end{block}
+
+\end{frame}
+
+%------------------------------------------------
+
+% \begin{frame}{Dos imagenes}
+%    \begin{figure}
+%        \centering
+%        \begin{subfigure}[b]{0.45\textwidth}
+%            \centering
+%            \includegraphics[width=\textwidth]{img/logo_UJA.png}
+%            \caption{Legenda 1}
+%            \label{fig:img1}
+%        \end{subfigure}
+%        \hfill
+%        \begin{subfigure}[b]{0.45\textwidth}
+%            \centering
+%            \includegraphics[width=\textwidth]{img/logo_UJA.png}
+%            \caption{Legenda 2}
+%            \label{fig:img2}
+%        \end{subfigure}
+%    \end{figure}
+% \end{frame}
+
+
+% \begin{frame}{Frame Title}
+%     \begin{columns}[t]
+%     \column[t]{0.45\textwidth}
+%     Contenido columna 1
+%     \column[t]{0.45\textwidth}
+%     Contenido columna 2
+%     \end{columns}
+% \end{frame}
+
+
+%------------------------------------------------
+% \begin{frame}{Notación}
+%     \scriptsize
+%      \begin{table}[H]
+%         \begin{center}
+%             \begin{tabularx}{\textwidth}{|r|X|}
+%                 \hline
+%                 \textbf{Notación} & \textbf{Definición}                                  \\
+%                 \hline % Notación de GANS (redes neuronales adversariales)
+%                 $ G $                   & Generador                                             \\
+%                 $ D $                   & Discriminador                                         \\
+%                 $ z $                   & Ruido                                                 \\
+%                 $ \mathrm{z} $          & Código latente                                        \\
+%                 $ x^{\prime} $          & Dato adversarial                                      \\
+%                 $ \hat{x} $             & Instancia generada                                    \\
+%                 $ y^{\prime} $          & Clase objetiva del ejemplo adversario                 \\
+%                 $ \delta $              & Perturbación                                          \\
+%                 $ \theta $              & Parámetros del modelo en la red generadora $(G)$      \\
+%                 $ \omega $              & Parámetros del modelo en la red discriminadora $(D)$  \\
+%                 $ \theta^{*} $          & Parámetros del modelo alterado                        \\
+%                 ${\mathcal{L}}$         & Perdida                                               \\
+%                 ${L_{p}}$               & Norma p                                               \\
+%                 \hline
+%             \end{tabularx}
+%             \caption{Notación relevante}
+%             \label{tab:notation}
+%         \end{center}
+%     \end{table}
+% \end{frame}
+
+\begin{frame}{Ataque ReD}
+    \footnotesize
+    \includesvg[width=\linewidth]{figures/ReD.drawio.svg}
+\end{frame}
+
+
+% \begin{frame}{Ataque ReD | F. Loss General}
+%     \footnotesize
+%     \begin{eqnarray*}
+%         \mathcal{L}_{\text{adv}}(\theta^*; \lambda) &=& \mathcal{L}_{\text{stealth}}(\theta^*)  \\
+%         &+& {\color{red} \lambda} \cdot \mathcal{L}_{\text{fidelity}}(\theta^*)
+%     \end{eqnarray*}
+% \end{frame}
+
+
+% \begin{frame}{Ataque ReD | Destilación de la perdida adversaria}
+%     \footnotesize
+%     \begin{eqnarray*}
+%         \mathcal{L}_{\text{stealth}}(\theta^*) &=& 
+%         \mathbb{E}_{Z \sim P_{\text{sample}}} \left[ \big\|G^*(Z; \theta^*) - G(Z) \big\|_2^2 \right].
+%         \label{eq:distill_adversarial_loss}
+%     \end{eqnarray*}
+% \end{frame}
+
+% \begin{frame}{Ataque ReD | F. Fidelity}
+%     \footnotesize
+%     \begin{eqnarray*}
+%         \mathcal{L}_{\text{fidelity}}(\theta^*) = \mathbb{E}_{Z^* \sim P_{\text{trigger}}} \left[ \big\|G^*(Z^*; \theta^*) - \rho(Z^*) \big\|_2^2 \right]
+%         \label{eq:adversarial_loss_fidelity}
+%     \end{eqnarray*}
+% \end{frame}
+
+% \begin{frame}{Ataque ReD | F. Fidelity Dirac}
+%     \footnotesize
+%     \begin{eqnarray*}
+%         \mathcal{L}_{\text{fidelity}}(\theta^*) = \big\|G^*(z_{\text{trigger}}; \theta^*) - x_{\text{target}} \big\|_2^2 .
+%         \label{eq:adversarial_loss_fidelity_dirac}
+%     \end{eqnarray*}
+% \end{frame}
+
+
+
+\begin{frame}{Ataque ReD | F. Loss General}
+    \scriptsize
+    
+    
+    \textbf{F. Loss General}
+    \begin{eqnarray*}
+        \mathcal{L}_{\text{adv}}(\theta^*; \lambda) = \mathcal{L}_{\text{stealth}}(\theta^*) + {\color{red} \lambda} \cdot \mathcal{L}_{\text{fidelity}}(\theta^*)
+    \end{eqnarray*}
+    
+
+    \textbf{Destilación de la perdida adversaria}
+    \begin{eqnarray*}
+        \mathcal{L}_{\text{stealth}}(\theta^*) = \mathbb{E}_{Z \sim P_{\text{sample}}} \left[ \big\|G^*(Z; \theta^*) - G(Z) \big\|_2^2 \right].
+        \label{eq:distill_adversarial_loss}
+    \end{eqnarray*}
+    
+
+
+    \textbf{F. Fidelity}
+    \begin{eqnarray*}
+        \mathcal{L}_{\text{fidelity}}(\theta^*) = \mathbb{E}_{Z^* \sim P_{\text{trigger}}} \left[ \big\|G^*(Z^*; \theta^*) - \rho(Z^*) \big\|_2^2 \right]
+        \label{eq:adversarial_loss_fidelity}
+    \end{eqnarray*}
+    
+    
+    \textbf{F. Fidelity Dirac}
+    \begin{eqnarray*}
+        \mathcal{L}_{\text{fidelity}}(\theta^*) = \big\|G^*(z_{\text{trigger}}; \theta^*) - x_{\text{target}} \big\|_2^2 .
+        \label{eq:adversarial_loss_fidelity_dirac}
+    \end{eqnarray*}
+    
+
+\end{frame}

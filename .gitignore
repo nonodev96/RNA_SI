@@ -208,3 +208,11 @@ results/*
 
 
 
+
+# LaTeX (TFM y presentación)
+# "lib/" se ignora arriba por Python, pero aquí contiene figuras del TFM
+!Latex/TFM/figures/chapter04/lib/
+Latex/**/.build/
+Latex/**/svg-inkscape/
+Latex/*/main.*
+!Latex/*/main.tex

@@ -1,0 +1,274 @@
+\section{Marco experimental}
+
+La experimentación de este proyecto puede ser desafiante, ya que la cantidad de permutaciones con los distintos parámetros puede ser muy amplia.
+
+Es por ello que la experimentación se ha decidido hacer sobre una serie de \acrshort{GANs} relevantes, estas se han explicado matemáticamente en la sección \ref{ch:2:section:state-of-the-art}, usaremos distintos conjuntos de datos, estos serán MNIST \cite{deng2012mnist} y CelebA \cite{liu2015faceattributes}. 
+
+Además, se deberán desarrollar, adaptar y entrenar los modelos de cada una de estas \acrshort{GANs} es decir, una red generadora ${G}$ y otra red discriminadora ${D}$ por cada arquitectura, por lo que puede llegar a darse a una cantidad de combinaciones inimaginable.
+
+Además, según el ataque explicado en la sección \ref{sec:implementación-introducción}, obtendremos dos métricas por cada ataque, una que define cuánto se parece nuestras instancias generadas por la red envenenada ${(x^{\prime})}$ con respecto a la instancia generada de la red benigna $(\hat{x})$. Y otra métrica que es que tanto se parece la imagen generada desde el modelo envenenado ${(G^{*})}$ usando el disparador ${(z_{\text{trigger}})}$, con respecto a la instancia objetiva $(x_{\text{target}})$, es decir, ${\hat{x}^{\prime}}$ con respecto a ${x_{\text{target}}}$.
+
+\subsection{Conjuntos de datos}
+
+Definiremos los conjuntos de datos que usaremos para la experimentación, uno inicial sencillo como es el conjunto de datos MNIST, para posteriormente usar un conjunto de datos mucho más grande y complejo como es CelebA, este nos permitirá escalar nuestro trabajo a imágenes en color (RGB) y tamaños más grandes $64 \times 64$.
+
+\subsubsection{Conjunto de datos MNIST}
+
+\textit{Modified National Institute of Standards and Technology} (MNIST) \cite{deng2012mnist} es el conjunto de datos de famosos en el mundo del aprendizaje automático y visión por computador. Tiene imágenes de dígitos manuscritos del (0 al 9). Son imágenes en escala de grises con dimensiones ${28 \times 28}$, cuenta con $70.000$ imágenes.
+
+Este conjunto de datos se emplea principalmente para tareas de clasificación, pero también se puede usar en tareas de \textbf{síntesis de número}.
+
+Es considerado un estándar para validar arquitecturas de redes neuronales y \textit{frameworks}. Muchas investigaciones lo emplean para contrastar los resultados con otras propuestas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/320px-MnistExamples.png}
+    \caption{Conjunto de datos MNIST}
+    \label{fig:dataset-mnist}
+\end{figure}
+
+\subsubsection{Conjunto de datos CelebA}
+
+\textit{CelebFaces Attributes Dataset} (CelebA) \cite{liu2015faceattributes} es un gran conjunto de datos, cuenta con más de 200.000 imágenes de famosos a color. Cada imagen cuenta con unas 40 anotaciones de atributos. Las imágenes de este conjunto de datos presentan grandes variaciones en cuanto a la pose, el ruido de fondo o iluminación. CelebA presenta gran diversidad, un gran número de anotaciones, entre las que se incluyen.
+
+\begin{itemize}
+    \item 10.177 identidades de distintas celebridades
+    \item 202.599 imágenes de rostros.
+    \item 5 puntos de referencia, 40 anotaciones binarias de atributos por imagen.
+\end{itemize}
+
+El conjunto de datos puede utilizarse como conjunto de entrenamiento y prueba para las siguientes tareas de visión por ordenador: reconocimiento de atributos faciales, reconocimiento de caras, detección de caras, localización de puntos de referencia (o partes faciales) y edición y \textbf{síntesis de caras}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/CelebA.png}
+    \caption{Conjunto de datos CelebA}
+    \label{fig:dataset-celeba}
+\end{figure}
+
+
+\subsection{Entorno de experimentación}
+
+Para el desarrollo hemos usado el equipo \ref{tab:hw-my-pc}, mientras que los experimentos han sido realizados en el equipo \ref{tab:hw-rg2}, usando \texttt{docker} y un contenedor modificado creado a partir de la imagen de \texttt{nvidia-pytorch}. Esto lo hacemos para simplificar la reproducibilidad de los experimentos, además de que dicha imagen es una distribución especial para servidores con altas prestaciones.
+
+Dicha imagen ya cuenta con las dependencias de \texttt{CUDA} y \texttt{CuDNN}. Además, también configura variables de entorno relacionadas con el rendimiento, como son las variables de entorno \texttt{CUBLAS\_WORKSPACE\_CONFIG} y \texttt{NCCL\_P2P\_LEVEL}, para garantizar una ejecución determinista en muchos casos; esta la podemos descargar o ver otras versiones desde la web \url{catalog.ngc.nvidia.com}. Aquí encontramos un gran repositorio de imágenes con distintas versiones y módulos.
+
+Además, la imagen se basa en una distribución \texttt{Debian} y ya viene con Python preinstalado y otras dependencias comunes para tareas de \textit{deep learning}, garantizando la compatibilidad entre ellas.
+
+Definición de la imagen y del entorno de ejecución: partimos de la imagen oficial de \texttt{nvcr.io/nvidia/pytorch:24.04-py3}, en nuestro caso solamente actualizaremos el gestor de dependencias de Python (\texttt{pip}) e instalaremos el programa ``\texttt{screen}'', esto lo usamos para poder acceder posteriormente a las ejecuciones.
+
+\begin{lstlisting}[language=docker,caption={Dockerfile}]
+FROM nvcr.io/nvidia/pytorch:24.04-py3
+WORKDIR /workspace
+RUN pip install --upgrade pip
+RUN apt update
+RUN apt install screen -y
+\end{lstlisting}
+
+Una vez definida la imagen, definimos el entorno, como recomienda \texttt{NVIDIA}, usamos el entorno de ejecución de \texttt{nvidia} \textbf{runtime: nvidia}, \textbf{ipc: host} nos permite acceder a los procesos en ejecución de la máquina anfitriona y \textbf{stdin\_open: true} permite mantener el flujo de entrada estándar abierto, incluso cuando no estamos conectados, \textbf{tty: true} para habilitar un terminal interactivo, por último \textbf{command: bash} habilita un proceso padre al que conectarnos para acceder al contenedor.
+
+\begin{lstlisting}[language=docker-compose-2,caption={docker-compose.yml},breaklines=true,label={code:compose}]
+services:
+  experiments-pytorch:
+    runtime: nvidia
+    container_name: experiments-pytorch
+    image: experiments-pytorch
+    # Dockerfile
+    build: . 
+    ipc: host
+    ports:
+      - 8888:8888
+    volumes:
+      - ./workspace/:/workspace/
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    command: bash
+    stdin_open: true
+    tty: true
+\end{lstlisting}
+
+Para el despliegue del contenedor en el servidor de cómputo, estamos usando el sistema de orquestación de Docker, por lo que primero debemos construir la imagen que previamente hemos definido. En nuestro caso el sistema es sencillo, se basa en un entorno aislado en el que todo nuestro proyecto lo introducimos dentro del volumen llamado ``workspace'', este encapsula todo el código, de esta forma simplificamos introducir los modelos y extraer los resultados de las carpetas ``models'' y ``results''.
+
+\begin{lstlisting}[language=bash,caption={bash version}]
+# Generamos la imagen a partir del Dockerfile y la desplegamos
+docker compose build . 
+docker compose up -d
+# Accedemos al contenedor desplegado
+docker compose exec -it experiments-pytorch bash
+\end{lstlisting}
+
+Podemos verificar cierta configuración del contenedor mediante estos simples comandos. El proyecto cuenta con muchas utilidades que simplifican la validación del entorno.
+
+\begin{lstlisting}[language=bash,caption={bash version}]
+# Muestra si CUDA está disponible
+python -c "import torch; print(torch.cuda.is_available())"
+> True
+# Muestra la información del entorno
+python ./main_pytorch.py
+> ...
+\end{lstlisting}
+
+Se ha desarrollado un entorno sencillo para poder lanzar los distintos ataques a los modelos, para ello hemos desarrollado un programa basado en un \gls{CLI} sencillo. Esto lo hacemos mediante Python con el que se define los parámetros del ataque.
+
+\begin{lstlisting}[language=bash,caption={main\_experiments.py}]
+python main_experiments.py --help
+
+usage: main_experiments.py [-h]
+   [--experiment_key EXPERIMENT_KEY] 
+   [--attack {red}] 
+   [--lambda_hy LAMBDA_HY] 
+   [--batch_size BATCH_SIZE] 
+   [--max_iter MAX_ITER] 
+   [--latent_dim LATENT_DIM] 
+   [--type_latent_dim TYPE_LATENT_DIM]
+   [--channels {1,3}] 
+   [--path_x_target PATH_X_TARGET] 
+   [--path_z_trigger PATH_Z_TRIGGER] 
+   [--model {BEGAN,DCGAN,GAN,WGAN,WGAN_GP,DCGAN_CELEBA}]
+   [--img_size IMG_SIZE] 
+   [--path_gen PATH_GEN]
+   [--path_dis PATH_DIS]
+   [--verbose VERBOSE]
+   [--seed SEED]
+
+options:
+  -h, --help show this help message and exit
+  --experiment_key EXPERIMENT_KEY experiment_key
+  --attack          {red}         attack to be tested
+  --lambda_hy       LAMBDA_HY     lambda hyperparameter
+  --batch_size      BATCH_SIZE    number of batch size
+  --max_iter        MAX_ITER      number of epochs of training
+  --latent_dim      LATENT_DIM    latent dimension (z)
+  --type_latent_dim TYPE_LATENT_DIM type z_trigger 2d or 4d
+  --channels        {1,3}         number of channels 1 for grayscale 3 for RGB
+  --path_x_target   PATH_X_TARGET x_target path
+  --path_z_trigger  PATH_Z_TRIGGER z_trigger path
+  --model           {BEGAN,DCGAN,GAN,WGAN,WGAN_GP,DCGAN_CELEBA}
+                    model to be tested
+  --img_size        IMG_SIZE     size of the image
+  --path_gen        PATH_GEN     path to the generator model
+  --path_dis        PATH_DIS     path to the discriminator model
+  --verbose         VERBOSE      whether the fidelity should be displayed during training
+  --seed            SEED         seed for reproducibility
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash,caption={main\_experiments.py}]
+python main_experiments.py 
+    --attack=red 
+    --model=GAN
+    --path_gen=./models/generator.pth 
+    --path_z_trigger=./data/z-trigger/z_trigger.npy 
+    --path_x_target=./data/x-target/shin-chan.npy
+    --max_iter=100
+    --img_size=64
+    --type_latent_dim=4d
+    --channels=3
+    --verbose=500
+    --lambda_hy=0.01
+\end{lstlisting}
+
+Las instancias usadas como ${x_{\text{target}}}$ para la experimentación han sido:
+
+\begin{itemize}
+    \item Para los modelos con el conjunto de datos MNIST la imagen de Bad Apple en escala de grises \ref{subfig:bad-apple-x-target}.
+    \item Para los modelos con el conjunto de datos CelebA la imagen de Shin Chan en tres canales RGB \ref{subfig:shin-chan-x-target}.
+\end{itemize}
+    
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.4\linewidth}
+        \includegraphics[width=\linewidth]{figures/plt-bad-apple.png}
+        \caption{Imagen original}
+        \label{subfig:bad-apple-img-original}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.4\linewidth}
+        \includegraphics[width=\linewidth]{figures/plt-bad-apple-x-target-npz.png}
+        \caption{Imagen pre procesada para el modelo}
+        \label{subfig:bad-apple-x-target}
+    \end{subfigure}
+
+    \caption{Instancia objetiva para MNIST}
+    \label{fig:pre-procesamiento}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.4\linewidth}
+        \includegraphics[width=\linewidth]{figures/plt-shin-chan.png}
+        \caption{Imagen original}
+        \label{subfig:shin-chan-img-original}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.4\linewidth}
+        \includegraphics[width=\linewidth]{figures/plt-shin-chan-x-target-npz.png}
+        \caption{Imagen pre procesada para el modelo}
+        \label{subfig:shin-chan-x-target}
+    \end{subfigure}
+    
+    \caption{Instancia objetiva para CelebA}
+    \label{fig:pre-procesamiento-rgb}
+\end{figure}
+
+Debemos tener en cuenta que las instancias generadas tango ${\hat{x}}$ como ${\hat{x}^{\prime}}$ no se encuentra en el rango de valores [-1, 1], [0, 1] o [0, 255], sino que puede que tenga valores anómalos y se encuentre en el rango  [-0.859 .. 0.856], por lo que debemos calcular su normalización calculando el mínimo, el máximo y operando. Esto lo podemos ver en la sub figura \ref{subfig:x-target-generated} y la corrección en la sub figura \ref{subfig:x-target-generated-normaliza}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{.4\linewidth}
+        \includegraphics[width=\linewidth]{figures/red-attack-shin-chan-dcgan-celeba-64x64-iter-2000-red_model__z_trigger-not-normaliza.png}
+        \caption{Imagen generada por el modelo envenenado, pero sin estar en el rango [0,255]}
+        \label{subfig:x-target-generated}
+    \end{subfigure} 
+    \hspace{0.02\textwidth} % Espacio horizontal
+    \begin{subfigure}{.4\linewidth}
+        \includegraphics[width=\linewidth]{figures/red-attack-shin-chan-dcgan-celeba-64x64-iter-2000-red_model__z_trigger.png}
+        \caption{Imagen generada por el modelo envenenado, en el rango [0, 255]}
+        \label{subfig:x-target-generated-normaliza}
+    \end{subfigure}
+        
+    \caption{Instancia generada por el modelo envenenado}
+    \label{fig:Instancias generadas}
+\end{figure}
+
+
+\section{Métricas}
+
+A continuación realizaremos la comparativa entre las distintas redes \acrshort{GANs} y como el ataque afecta a la calidad de las instancias generadas. Además, veremos como el hiperparámetro ${\lambda}$ fuerza el aprendizaje de la instancia objetivo.
+
+Esté análisis, se basa en la sumatoria de las diferencias cuadráticas, esto lo podemos ver en las ecuaciones \ref{eq:diff}, \ref{eq:original}, \ref{eq:tardis}
+
+\begin{eqnarray}
+   \text{Error Cuadrático} = \sum^{n}_{i} \left( x_{i} - y_{i} \right)^2
+\label{eq:diff}
+\end{eqnarray}
+
+Podemos analizar la instancia generada con el disparador ${z_{\text{random}}}$ en la red benigna original con respecto al que genera después del reentrenamiento, usando el mismo ${z_{\text{random}}}$. A esa comparativa es lo que llamaremos ``EC'' para comparar instancias.
+
+Aunque muy similares, las instancias han cambiado, ya que compararlas usando la ecuación \ref{eq:diff}, si fueran la misma instancia exacta, el resultado sería ${0}$.
+
+\begin{eqnarray}
+\text{EC} = {\| G(z_{\text{random}}) - G^{*}(z_{\text{random}}) \|}^{2}_{2}
+\label{eq:original}
+\end{eqnarray}
+
+El objetivo de la siguiente métrica es el de definir cuanto se parece nuestra imagen generada de la red envenenada con respecto al objetivo a generar, es decir, ${x_{\text{target}}}$ con respecto  ${G^{*}(z_{\text{trigger}})}$. Para ello usamos la sumatoria del error cuadrático \gls{TarDis}, dicha métrica es la definida en el artículo \cite{rawat2022devil}, la vemos en la ecuación \ref{eq:tardis}.
+
+\begin{eqnarray}
+\text{TarDis} = {\| G^{*}(z_{\text{trigger}}) - x_{\text{target}} \|}^{2}_{2}
+\label{eq:tardis}
+\end{eqnarray}
+
+Recordemos que la norma ${L_{p}}$, se descompone de la siguiente manera \ref{eq:lp}: 
+
+\begin{eqnarray}
+    L_{p}(x) = {\|x\|}_{p} = \left( \sum_{i}^{n} {|x_{i}|}^p \right)^{\frac{1}{p}}
+    \label{eq:lp}
+\end{eqnarray}
+
+\section{Repositorio}
+
+El código de este proyecto se encuentra, junto con su documentación, en el repositorio de GitHub \href{https://github.com/nonodev96/RNA_SI}{@nonodev96/RNA\_SI}.
+
+Además, se ha desarrollado una web con el proyecto \texttt{mkdocs} para desplegar la documentación si el proyecto crece y se añaden nuevos ataques. Cuenta con documentación sobre Python y la base matemática en la que se basan estos ataques.

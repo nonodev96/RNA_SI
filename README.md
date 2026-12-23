@@ -2,6 +2,17 @@
 
 En este proyecto se ha hecho una implementación de ataques a distintos tipos de redes neuronales adversariales (GANs) implementando el tipo de atque ReD (REtraining with Distillation).
 
+## Memoria y presentación
+
+Las fuentes LaTeX están en [`Latex/TFM`](Latex/TFM) y [`Latex/Presentacion`](Latex/Presentacion). GitHub Actions compila los dos PDF en cada cambio y los deja como artefactos (`TFM` y `Presentacion`) de la ejecución de [LaTeX](https://github.com/nonodev96/RNA_SI/actions/workflows/latex.yml).
+
+Para compilarlos en local hacen falta TeX Live e Inkscape:
+
+```bash
+cd Latex/TFM # o Latex/Presentacion
+latexmk -pdf -shell-escape main.tex
+```
+
 ## Instalar Pytorch y CUDA
 
 ```bash

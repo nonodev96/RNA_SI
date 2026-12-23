@@ -1,0 +1,258 @@
+\section{Desarrollo y marco experimental} 
+
+\begin{frame}
+    \footnotesize
+    \tableofcontents[currentsection,currentsubsection,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Frameworks}
+    \footnotesize
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\linewidth]{figures/frameworks/Frameworks.png}
+        \caption{Frameworks de Deep Learning}
+        \label{fig:frameworks}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}[t]{Bibliotecas para ciencia de datos}
+    \footnotesize
+    \begin{figure}
+        \centering
+        
+        \begin{subfigure}[b]{0.3\linewidth}
+            \centering
+            \adjustbox{valign=m}{\includesvg[width=2cm,height=2cm]{figures/libs/NumPy.svg}}
+            \caption{NumPy}
+        \end{subfigure}
+        \begin{subfigure}[b]{0.3\linewidth}
+            \centering
+            \adjustbox{valign=m}{\includesvg[width=2cm,height=2cm]{figures/libs/Plotly.svg}}
+            \caption{Plotly}
+        \end{subfigure}
+    
+        \vfill % Espaciado vertical entre filas
+
+        \begin{subfigure}[b]{0.3\linewidth}
+            \centering
+            \adjustbox{valign=m}{\includesvg[width=1.5cm,height=1.5cm]{figures/libs/Matplotlib.svg}}
+            \caption{Matplotlib}
+        \end{subfigure}
+        \begin{subfigure}[b]{0.3\linewidth}
+            \centering
+            \adjustbox{valign=m}{\includesvg[width=2cm,height=2cm]{figures/libs/scikit-learn.svg}}
+            \caption{scikit-learn}
+        \end{subfigure}
+        
+        \caption{Bibliotecas de Python para ciencia de datos}
+        \label{fig:libs}
+    \end{figure}
+\end{frame}
+
+
+
+\begin{frame}{Conjuntos de datos}
+    \footnotesize
+    
+    \begin{columns}[t]
+    \column[t]{0.45\textwidth}
+    \centering
+    \textbf{MNIST} % \cite{deng2012mnist}
+    \includegraphics[width=\linewidth]{figures/MNIST.png}
+    
+    \column[t]{0.45\textwidth}
+    \centering
+    \textbf{CelebA} % \cite{liu2015faceattributes}
+    \includegraphics[width=\linewidth]{figures/CelebA.png}
+    
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Pre procesamiento para MNIST}
+    \footnotesize
+    
+    \begin{figure}
+        \centering
+        \begin{subfigure}[t]{.4\linewidth}
+            \includegraphics[width=\linewidth]{figures/targets/plt-bad-apple.png}
+            \caption{Imagen original}
+            \label{subfig:bad-apple-img-original}
+        \end{subfigure} 
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}[t]{.4\linewidth}
+            \includegraphics[width=\linewidth]{figures/targets/plt-bad-apple-x-target-npz.png}
+            \caption{Imagen pre procesada para el modelo}
+            \label{subfig:bad-apple-x-target}
+        \end{subfigure}
+    
+        \caption{Instancia objetivo para MNIST}
+        \label{fig:pre-procesamiento}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Pre procesamiento para CelebA}
+    \footnotesize
+    
+    \begin{figure}
+        \centering
+        \begin{subfigure}[t]{.4\linewidth}
+            \includegraphics[width=\linewidth]{figures/targets/plt-shin-chan.png}
+            \caption{Imagen original}
+            \label{subfig:shin-chan-img-original}
+        \end{subfigure} 
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}[t]{.4\linewidth}
+            \includegraphics[width=\linewidth]{figures/targets/plt-shin-chan-x-target-npz.png}
+            \caption{Imagen pre procesada para el modelo}
+            \label{subfig:shin-chan-x-target}
+        \end{subfigure}
+        
+        \caption{Instancia objetivo para CelebA}
+        \label{fig:pre-procesamiento-rgb}
+    \end{figure}
+\end{frame}
+
+
+\begin{frame}[t, allowframebreaks]{Ataque ReD | UML}
+    \footnotesize
+    \fitimage{figures/UML/classes_AttackDGMReD_PyTorch.png}
+
+    \framebreak
+
+    \fitimage{figures/UML/classes_Experiments.png}
+    
+    % \framebreak
+    
+    % \begin{columns}[t]
+    % \column[t]{0.45\textwidth}
+    % \fitimage{figures/UML/classes_Experiments_package_mnist.png}
+    % \column[t]{0.45\textwidth}
+    % \fitimage{figures/UML/classes_Experiments_package_celeba.png}
+    % \end{columns}
+\end{frame}
+
+
+
+\newlength\someheight
+\setlength\someheight{3cm}
+\begin{frame}[allowframebreaks,fragile]{Marco experimental}
+    \scriptsize % Cambiado a scriptsize para reducir el tamaño del texto
+
+    \fitimage{figures/docker/nvidia-docker.png}        
+
+    \framebreak
+
+%     \begin{lstlisting}[language=docker,caption={Dockerfile},breaklines=true,label={code:dockerfile}]
+% FROM nvcr.io/nvidia/pytorch:24.04-py3
+% WORKDIR /workspace
+% RUN pip install --upgrade pip
+% RUN apt update
+% RUN apt install ... -y
+%     \end{lstlisting}
+
+%     \framebreak
+    
+%     \begin{adjustbox}{width=\textwidth,height=\someheight,keepaspectratio}
+%     \begin{lstlisting}[language=docker-compose-2,caption={docker-compose.yml},breaklines=true,label={code:docker-compose}]
+% services:
+%   experiments-pytorch:
+%     runtime: nvidia
+%     container_name: experiments-pytorch
+%     image: experiments-pytorch
+%     build: .        # Dockerfile
+%     ipc: host
+%     ports:
+%       - 8888:8888
+%     volumes:
+%       - ./workspace/:/workspace/
+%     environment:
+%       - NVIDIA_VISIBLE_DEVICES=all
+%     command: bash
+%     stdin_open: true
+%     tty: true
+%     \end{lstlisting}
+%     \end{adjustbox}
+
+    \framebreak
+
+    \scriptsize % Cambiado a scriptsize para reducir el tamaño del texto
+
+    \noindent {\large \textbf{MNIST}}
+    \newline{}
+    
+    \begin{columns}[t]
+        \begin{column}{0.2\textwidth}
+            \textbf{Modelos}
+            \begin{itemize}
+                \item GAN
+                \item BEGAN
+                \item DCGAN
+                \item WGAN
+                \item WGAN-GP
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \textbf{Reentrenamiento}
+            \begin{itemize}
+                \item $epochs=100$
+                \item $epochs=200$
+                \item $epochs=1000$
+                \item $epochs=2000$
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \textbf{Hiperparámetros}
+            \begin{itemize}
+                \item $\lambda=0.001$
+                \item $\lambda=0.01$
+                \item $\lambda=0.1$
+                \item $\lambda=1$
+                \item $\lambda=10$
+                \item $\lambda=100$
+                \item $\lambda=1000$
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \framebreak
+
+    {\large \textbf{CelebA}}
+    \newline{}
+    
+    \begin{columns}[t]
+        \begin{column}{0.3\textwidth}
+            \textbf{Modelos}
+            \begin{itemize}
+                \item DCGAN
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.3\textwidth}
+            \textbf{Reentrenamiento}
+            \begin{itemize}
+                \item $epochs=100$
+                \item $epochs=200$
+                \item $epochs=1000$
+                \item $epochs=2000$
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.3\textwidth}
+            \textbf{Hiperparámetros}
+            \begin{itemize}
+                \item $\lambda=0.001$
+                \item $\lambda=0.01$
+                \item $\lambda=0.1$
+                \item $\lambda=1$
+                \item $\lambda=10$
+                \item $\lambda=100$
+                \item $\lambda=1000$
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    
+
+\end{frame}
+

@@ -1,0 +1,35 @@
+\chapter{CONCLUSIONES Y TRABAJOS FUTUROS\label{ch:7}}
+
+Como hemos podido observar y ver a lo largo de todo este trabajo, existen multitud de vulnerabilidades y formas de alterar el comportamiento legítimo que tienen los modelos de inteligencia artificial. En la revisión bibliográfica se han visto diferentes ataques que pueden realizarse, desde extraer información de un modelo, poder realizar ingeniería inversa y extraer el comportamiento, hasta poder insertar instancias en un modelo.
+
+% Existen múltiples riesgos, riesgo de fuga de información, clonación de modelos, ataques de envenenamiento, manipulación adversarial, evasión de métodos de detección, etc.
+La revisión bibliográfica ha permitido analizar los distintos riesgos, como:
+
+\begin{enumerate}
+    \item Extracción de información
+    \item Clonación de modelos.
+    \item Ataques por envenenamiento.
+    \item Ataques por entradas adversariales.
+    \item Evasión de métodos de detección.
+\end{enumerate}
+
+El uso de estos modelos está más que implantado en nuestra sociedad, pero no hay conciencia de los riesgos que suponen y el peligro de una implantación sin supervisión ni medidas de seguridad adecuadas. La necesidad de proporcionar modelos robustos es cada vez mayor, por lo que es necesario proporcionar mecanismos de defensa y detección desde la fase de diseño y para ello se debe conocer los tipos de vulnerabilidades existentes.
+
+Tras dicha revisión nos hemos centrado en el análisis de un tipo de ataque concreto. El objetivo ha sido el evaluar cuál de las arquitecturas vistas es más robusta frente al tipo de envenenamiento \textit{ReD}. Es por ello que hemos realizado una experimentación sobre arquitecturas relevantes usando el conjunto de datos MNIST.
+
+\begin{enumerate}
+    \item BEGAN
+    \item DCGAN
+    \item GAN
+    \item WGAN
+    \item WGAN-GP
+\end{enumerate}
+
+Tras dicha experimentación hemos visto que todas las arquitecturas son vulnerables, aunque no todas de la misma forma. Algunas como la \acrshort{BEGAN} o \acrshort{WGAN-GP} sufren el envenenamiento \textit{ReD} mucho más fácilmente tanto con pocos ${epochs}$ de reentrenamiento como con un $\lambda$ pequeño. Además, el modelo se perturba muy poco en comparación, lo que hace difícil detectar comportamientos anómalos, mientras que otras arquitecturas como \acrshort{DCGAN} o \acrshort{WGAN} la perturbación es más fácil de detectar.
+
+Posteriormente, nos centramos en analizar una arquitectura más compleja con un conjunto de datos más grande, como es el conjunto de datos CelebA, introduciendo múltiples canales para imágenes en color e instancias de mayor resolución. Hemos evaluado el ataque para distintos hiperparámetros y analizado su comportamiento.
+
+Estas anomalías se han medido usando métricas derivadas del error cuadrático, creando gráficos para diferenciar las arquitecturas y 
+
+Como trabajo futuro se podría realizar un estudio comparativo con un conjunto mayor de arquitecturas y conjuntos de datos y otros ataques de envenenamiento que se conocen para determinar qué factores son los que dan mayor robustez a los modelos.
+

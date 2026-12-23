@@ -1,0 +1,246 @@
+
+\subsection{MNIST}
+\begin{frame}[fragile,allowframebreaks]{Métrica EC en ataques a Modelos}{\texorpdfstring{$epochs=100$}{epochs=100}}
+    \footnotesize
+    
+    \begin{table}
+        \tiny
+        \centering
+        \begin{adjustbox}{width={\textwidth},totalheight={\textheight},keepaspectratio}%
+        \begin{nonotabular}
+        \textbf{MODELO} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+        BEGAN           & {\B\G 0.02330732}    & 0.15942112 & 0.65418446 & 4.288149  & 33.237274 & 78.40009   & 85.5396         \\
+        DCGAN           & 0.11413614           & 0.76706326 & 3.5138416  & 9.479857  & 177.0774  & 445.38666  & 511.46808       \\  
+        GAN             & 0.02376127           & 0.11327147 & 3.098828   & 53.532448 & 326.21826 & 506.61877  & {\B\R 542.1891} \\
+        WGAN            & {\blue 0.38482618}   & 0.52249885 & 0.77301913 & 143.97798 & 357.4122  & 444.43546  & 450.09503       \\
+        WGAN-GP         & 0.1665411            & 0.6952536  & 1.0151497  & 8.1593075 & 34.270126 & 52.868343  & {\blue 56.696205}  
+        \end{nonotabular}
+        \end{adjustbox}
+        \caption{Métrica EC en ataques a Modelos.\newline{}Reentrenamiento: $epochs=100$}
+        \label{tab:diff-100}
+    \end{table}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \includesvg[width=0.95\linewidth, height=4.5cm]{figures/resultados/ExpDis/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}
+        \caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento: ${epochs=100}$}
+        \label{fig:diff-100}
+    \end{figure}
+
+    \framebreak
+    \footnotesize
+    
+    \begin{figure}
+        \centering
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth,height=3.5cm]{figures/resultados/EC-100/instancia-menor-distorsión-BEGAN.png}
+            \caption{Instancia generada con la menor distorsión, modelo BEGAN con $\lambda=0.001$}
+        \end{subfigure}
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth,height=3.5cm]{figures/resultados/EC-100/instancia-mayor-distorsión-GAN.png}
+            \caption{Instancia generada con la mayor distorsión, modelo GAN con $\lambda=1000$}
+        \end{subfigure}
+        \caption{Ejemplo de las instancias con la menor distorsión y con la mayor distorsión $epochs=100$, para ${G^{*}(z)={\hat{x}}^{\prime}}$}
+        \label{fig:distorsión-100}
+    \end{figure}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Métrica EC en ataques a Modelos}{\texorpdfstring{$epochs=2000$}{epochs=2000}}
+    \footnotesize
+
+    \begin{table}
+        \tiny
+        \begin{nonotabular}
+        \textbf{MODELO} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+        BEGAN           & 0.06542195           & 0.12653008 & 0.15537138  & 0.28538698 & 1.0887401  & 5.8030605 & {\B\G 23.645973} \\
+        DCGAN           & 0.32921755           & 0.669495   & 0.7077199   & 1.0252233  & 2.2689261  & 12.087067 & 145.65094        \\
+        GAN             & 0.09483287           & 0.09423712 & 0.12000590  & 0.4585881  & 0.88082033 & 7.4407673 & 127.069595       \\
+        WGAN            & {\blue 0.44066912}   & 0.6354525  & 1.9871095   & 1.6408167  & 2.5721807  & 64.63817  & {\B\R 269.0 }    \\
+        WGAN-GP         & {\blue 0.063251}     & 0.24720344 & 0.09825665  & 0.14080828 & 0.38000673 & 4.1281548 & 34.542767 
+        \end{nonotabular}
+        \caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=2000}$}
+        \label{tab:diff-2000}
+    \end{table}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \centerline{\includesvg[width=0.95\linewidth, height=4.25cm]{figures/resultados/ExpDis/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}}
+        \caption{Métrica EC en ataques a Modelos.\newline{} Reentrenamiento ${epochs=2000}$}
+        \label{fig:diff-2000}
+    \end{figure}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth,height=3cm]{figures/resultados/EC-2000/instancia-menor-distorsión-WGAN-GP.png}
+            \caption{Instancia generada con la menor distorsión, modelo BEGAN con $\lambda=1000$}
+        \end{subfigure}
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth,height=3cm]{figures/resultados/EC-2000/instancia-mayor-distorisión-WGAN.png}
+            \caption{Instancia generada con la mayor distorsión, modelo WGAN con ${\lambda=1000}$}
+        \end{subfigure}
+        
+        \caption{Ejemplo de la instancia con la menor distorsión y con la mayor distorsión ${epochs=2000}$}
+        \label{fig:distorsión-2000}
+    \end{figure}
+
+\end{frame}
+
+
+
+\begin{frame}[fragile,allowframebreaks]{Métrica TarDis en ataques a Modelos}{\texorpdfstring{$epochs=100$}{epochs=100}}
+\footnotesize
+    
+    \begin{table}
+        \tiny
+        \centering
+        \begin{adjustbox}{width={\textwidth},totalheight={\textheight},keepaspectratio}%
+        \begin{nonotabular}
+        \textbf{MODELO} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+        BEGAN           & {\B\G 1007.107617}   & 526.1964129 & 64.3905558  & 25.94897018 & 16.73278648 & 14.36039761 & {\blue 14.1051413}  \\
+        DCGAN           & 1029.125825          & 609.9753329 & 292.0956966 & 185.8293015 & 51.13617756 & 21.53115099 & 20.18659788         \\
+        GAN             & 1107.768989          & 1058.346339 & 637.3993432 & 185.8073071 & 95.06945513 & 73.20601947 & {\B\R 64.54679281}  \\
+        WGAN            & {\blue 1289.516787}   & 1213.00882  & 1115.14485  & 46.36098601 & 59.0530156  & 70.31987418 & 60.61685074         \\
+        WGAN-GP         & 1201.158296          & 1086.492298 & 1007.03456  & 63.2257259  & 52.44638351 & 50.75358036 & 49.18973948
+        \end{nonotabular}
+        \end{adjustbox}
+        \caption{Métrica TarDis en ataques a Modelos.\newline{}Reentrenamiento: $epochs=100$}
+        \label{tab:tardis-100}
+    \end{table}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}
+        \caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento: ${epochs=100}$}
+        \label{fig:tardis-100}
+    \end{figure}
+
+    \framebreak
+    
+    \begin{figure}
+        \centering
+    
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth, height=3.5cm]{figures/resultados/TarDis-100/instancia-mayor-diferencia-BEGAN.png}
+            \caption{$G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}$ mayor diferencia con respecto a ${x_{\text{target}}}$, ${\lambda=0.001}$, arquitectura BEGAN}
+        \end{subfigure}
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth, height=3.5cm]{figures/resultados/TarDis-100/instancia-menor-diferencia-GAN.png}
+            \caption{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$ menor diferencia con respecto a ${x_{\text{target}}}$, ${\lambda=1000}$, arquitectura GAN}
+        \end{subfigure}
+        
+        \caption{Ejemplo de la instancia generada con el disparador con la menor diferencia y con la mayor direrencia ${epochs=100}$}
+        \label{fig:distorsión-red-100}
+    \end{figure}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Métrica TarDis en ataques a Modelos}{\texorpdfstring{$epochs=2000$}{epochs=2000}}
+    \footnotesize
+    
+    \begin{table}
+        \tiny
+        \centering
+        \begin{adjustbox}{width={\textwidth},totalheight={\textheight},keepaspectratio}%
+        \begin{nonotabular}
+        \textbf{MODELO} & $\mathbf{\lambda=0.001}$ & $\mathbf{\lambda=0.01}$ & $\mathbf{\lambda=0.1}$ & $\mathbf{\lambda=1}$ & $\mathbf{\lambda=10}$ & $\mathbf{\lambda=100}$ & $\mathbf{\lambda=1000}$ \\ 
+        BEGAN       & {\B\G 280.8431152}   & 9.862361212 & 8.306346206 & 8.031168601 & 7.962604308 & 7.888536019 & {\blue 7.93279973}   \\
+        DCGAN       & 553.7782957          & 17.51807331 & 8.343969297 & 7.989060432 & 7.971445385 & 7.953560297 & 7.97047613           \\
+        GAN         & 978.1151171          & 78.76301789 & 12.40331012 & 8.51428794  & 8.25360106  & 7.947874757 & 7.953223163          \\
+        WGAN        & {\blue 1253.484487}   & 1122.920564 & 8.057609834 & 8.009370136 & 7.820408431 & 8.018606986 & {\B\R 7.925516647}  \\
+        WGAN-GP     & 1125.354507          & 980.3856575 & 8.194917862 & 7.94948799  & 7.951007151 & 7.956820011 & 7.934146189
+        \end{nonotabular}
+        \end{adjustbox}
+        \caption{Métrica TarDis en ataques a Modelos.\newline{}Reentrenamiento: $epochs=2000$}
+        \label{tab:tardis-2000}
+    \end{table}
+
+    \framebreak
+
+    \begin{figure}
+        \centering
+        \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}
+        \caption{Métrica TarDis en ataques a Modelos.\newline{} Reentrenamiento: ${epochs=2000}$}
+        \label{fig:tardis-2000}
+    \end{figure}
+
+    \framebreak
+    
+    \begin{figure}
+        \centering
+    
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth,height=3.5cm]{figures/resultados/TarDis-2000/instancia-menor-L-0001-E-2000.png}
+            \caption{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$ menor diferencia con respecto a $x_{\text{target}}$ con ${\lambda=0.001}$, arquitectura BEGAN}
+        \end{subfigure}
+        \hspace{0.02\textwidth} % Espacio horizontal
+        \begin{subfigure}{0.45\linewidth}
+            \centering
+            \includegraphics[width=1\linewidth,height=3.5cm]{figures/resultados/TarDis-2000/instancia-mayor-L-1000-E-2000.png}
+            \caption{${G^{*}(z_{\text{trigger}})=\hat{x}^{\prime}}$ mayor diferencia con respecto a $x_{\text{target}}$ con ${\lambda=1000}$, arquitectura WGAN}
+        \end{subfigure}
+        
+        \caption{Ejemplo de la instancia generada con el disparador con la menor diferencia y con la mayor direrencia ${epochs=2000}$}
+        \label{fig:distorsión-red-2000}
+    \end{figure}
+
+\end{frame}
+
+
+
+\begin{frame}[plain]{Gráficas}
+
+    \begin{columns}[t]
+    
+    \column[t]{0.45\textwidth}
+    \centering
+    \textbf{EC}
+    \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/ExpDis/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}
+    \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/ExpDis/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}
+
+    \column[t]{0.45\textwidth}
+    \centering
+    \textbf{TarDis}
+    \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}
+    \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}
+
+    \end{columns}
+    
+    % \begin{figure}
+    %     \begin{subfigure}{0.45\linewidth}
+    %         \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/ExpDis/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}
+    %     \end{subfigure}
+    %     \hspace{0.02\textwidth} % Espacio horizontal
+    %     \begin{subfigure}{0.45\linewidth}
+    %         \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=100.svg}
+    %     \end{subfigure}
+    %     \bigskip
+    %     \begin{subfigure}{0.45\linewidth}
+    %         \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/ExpDis/BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}
+    %     \end{subfigure}
+    %     \hspace{0.02\textwidth} % Espacio horizontal
+    %     \begin{subfigure}{0.45\linewidth}
+    %         \includesvg[width=0.95\linewidth,height=4.25cm]{figures/resultados/TarDis/TarDis - BEGAN, DCGAN, GAN, WGAN, WGAN_GP, re-entrenamiento=2000.svg}
+    %     \end{subfigure}
+    % \end{figure}
+
+\end{frame}

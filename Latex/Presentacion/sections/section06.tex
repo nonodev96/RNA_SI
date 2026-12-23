@@ -1,0 +1,26 @@
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones}
+    \footnotesize
+    % \begin{columns}
+    % \begin{column}{0.5\linewidth}
+    \begin{itemize}
+        \item Gran variedad de amenazas a modelos.
+        \item Comportamiento diferente frente al mismo tipo de ataque con los mismos hiperparámetros.
+        \item Algunos modelos como la BEGAN o WGAN-GP sufren el envenenamiento ReD mucho más fácilmente, tanto con pocos $epochs$ de reentrenamiento como con un $\lambda$ pequeño.
+        \item El envenenamiento que sufren DCGAN, WGAN y GAN es más fácil de detectar por la perturbación del modelo benigno.
+        \item Existen grupos de GANs que tienen un comportamiento similar frente a los ataques, aun siendo arquitecturas diferentes.
+    \end{itemize}
+    % \end{column}
+    % \end{columns}
+\end{frame}
+
+\begin{frame}{Futuros trabajos}
+    % \begin{columns}
+    % \begin{column}{0.5\linewidth}
+    \begin{itemize}
+        \item Realizar un estudio analizando más modelos generativos para determinar que componentes son las que dan mayor robustez frente a otros ataques como ReX o TraIL.
+    \end{itemize}
+    % \end{column}
+    % \end{columns}
+\end{frame}
