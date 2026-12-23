@@ -23,7 +23,7 @@ jobs:
   pdf:
     name: PDF ${{ matrix.documento }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -31,8 +31,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Inkscape convierte las figuras SVG; heuristica necesita las codificaciones cirílicas.
-      # Se descarga aparte, con límite de tiempo y reintentos, por si el mirror se atasca.
+      # Los paquetes ocupan cientos de MB y el mirror a veces va muy lento: se guardan en caché
+      - name: Caché de paquetes
+        uses: actions/cache@v6
+        with:
+          path: ~/apt-latex
+          key: apt-latex-ubuntu-24.04-${{ hashFiles('.github/workflows/latex.yml') }}
+          restore-keys: apt-latex-ubuntu-24.04-
+
+      # Inkscape convierte las figuras SVG; heuristica necesita las codificaciones cirílicas
       - name: Instalar TeX Live e Inkscape
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -43,12 +50,23 @@ jobs:
             texlive-extra-utils texlive-plain-generic
             texlive-lang-spanish texlive-lang-portuguese texlive-lang-cyrillic
         run: |
+          cache="$HOME/apt-latex"
+          mkdir -p "$cache/partial"
+          opciones=(-y -qq --no-install-recommends -o Dir::Cache::archives="$cache")
           descargar() {
-            sudo timeout 60 apt-get update -qq &&
-              sudo timeout 240 apt-get install -y -qq --no-install-recommends --download-only $PAQUETES
+            sudo timeout 120 apt-get update -qq &&
+              sudo timeout "$1" apt-get install "${opciones[@]}" --download-only $PAQUETES
           }
-          descargar || descargar || descargar
-          sudo -E apt-get install -y -qq --no-install-recommends $PAQUETES
+          # Si el mirror de Azure se atasca, se sigue la descarga desde el de Ubuntu
+          descargar 240 || {
+            echo "::warning::Descarga lenta; se reintenta con archive.ubuntu.com"
+            sudo sed -i 's#azure\.archive\.ubuntu\.com#archive.ubuntu.com#g' \
+              $(ls /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2> /dev/null)
+            descargar 900
+          }
+          sudo -E apt-get install "${opciones[@]}" $PAQUETES
+          sudo rm -rf "$cache/partial" "$cache/lock"
+          sudo chown -R "$USER" "$cache"
 
       - name: Compilar
         working-directory: Latex/${{ matrix.documento }}
